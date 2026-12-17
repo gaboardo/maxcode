@@ -45,3 +45,9 @@ Fecha: 17/12/2026. Navegador de escritorio con servidor estático local en `http
 
 Revisión final contra `specs/001-lecciones-cortas/spec.md`: RF-1 a RF-13, RNF-1 a RNF-8 y CA-1 a CA-10 verificados (los casos de datos corruptos y bloqueo de `localStorage` quedaron cubiertos en T7 y en `tests/almacen.test.js`; el uso sin conexión en T9). `node --test` al cerrar T10: **39/39 en verde**.
 
+### Publicación (T10)
+
+- **Repositorio público:** <https://github.com/gaboardo/maxcode> (`private=false`, rama por defecto `main`, `has_pages=true`).
+- **GitHub Pages:** <https://gaboardo.github.io/maxcode/>. `index.html`, `styles.css`, `contenido.json`, `sw.js`, `js/logica.js`, `js/almacen.js`, `js/app.js`, `README.md`, `specs/001-lecciones-cortas/spec.md` y `.nojekyll` respondieron HTTP 200 y su SHA-256 coincidió con los archivos locales.
+- **Prueba sobre la URL publicada (pestaña nueva, HTTPS):** inicio en «0 % · 0 de 8 lecciones completadas» con las 8 lecciones «Pendiente»; service worker activo y controlando (`scope` `https://gaboardo.github.io/maxcode/`, caché `maxcode-v1` con `/maxcode/`, `/maxcode/index.html`, `/maxcode/styles.css`, `/maxcode/contenido.json`, `/maxcode/js/logica.js`, `/maxcode/js/almacen.js` y `/maxcode/js/app.js`); recursos solo del mismo origen. Se abrió la lección 1 y se resolvió con `BCA`, `14.0` y `12`: los 3 ejercicios quedaron «Resuelto ✓» y deshabilitados, la cabecera mostró «Lección completada ✓» y el inicio «13 % · 1 de 8 lecciones completadas» con la lección 1 «Completada ✓». Tras recargar se conservaron el 13 %, el estado y las 3 claves en `localStorage`, con el service worker controlando y la consola sin errores. Los datos de la pestaña de prueba se limpiaron al terminar.
+

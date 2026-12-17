@@ -2,7 +2,7 @@
 
 Spec: [`spec.md`](spec.md) (aprobada) · Plan: [`plan.md`](plan.md) (aprobado) · Contenido: [`contenido.md`](contenido.md) (aprobado)
 
-> Estado: **aprobadas** por el autor (17/12/2026). Implementación en curso: T1–T9 completadas; siguiente T10.
+> Estado: **aprobadas** por el autor (17/12/2026). Implementación completada: T1–T10 completadas y verificadas (17/12/2026).
 
 > Regla de implementación: una tarea cada vez. En tareas de lógica: primero tests en rojo, después el código, `node --test` en verde, marcar la tarea y parar. En tareas de interfaz: construir y verificar en el navegador; reportar resultado y parar.
 
@@ -33,5 +33,6 @@ Spec: [`spec.md`](spec.md) (aprobada) · Plan: [`plan.md`](plan.md) (aprobado) �
 - [x] **T9. Service worker para uso sin conexión.** RNF-7
   - Hecho cuando: existe `sw.js` que cachea `index.html`, `styles.css`, `contenido.json`, `js/logica.js`, `js/almacen.js` y `js/app.js`; se registra desde `js/app.js` (si el navegador lo soporta); tras la primera carga, DevTools → Network Offline → recargar mantiene la página y el curso funcionando; consola sin errores.
 
-- [ ] **T10. README, revisión final contra la spec y publicación en GitHub Pages.** Criterios de finalización y entrega
+- [x] **T10. README, revisión final contra la spec y publicación en GitHub Pages.** Criterios de finalización y entrega
   - Hecho cuando: `README.md` explica cómo ejecutar en local, ejecutar `node --test`, estructura del proyecto, alcance y trabajo futuro (cuentas, otros cursos/lenguajes, ejecución de código, ranking, modo oscuro/estilos, sincronización, racha); `node --test` en verde; recorrido manual de CA-1 a CA-10 documentado (al menos una prueba con qué se probó, esperado y obtenido); repositorio público en GitHub y URL de GitHub Pages accesible desde otro navegador/dispositivo.
+  - Evidencia: `README.md`, `.nojekyll`, recorrido CA-1 a CA-10 y verificación de publicación en `docs/pruebas.md`; spec marcada como implementada. Repositorio público: <https://github.com/gaboardo/maxcode> · Sitio: <https://gaboardo.github.io/maxcode/> (`node --test`: 39/39).

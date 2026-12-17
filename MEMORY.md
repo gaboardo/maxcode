@@ -2,14 +2,14 @@
 
 ## Fase actual
 
-- **Implementación** (tareas T1–T10 aprobadas el 17/12/2026). **T1–T8** completadas (contenido, lógica, almacenamiento, vistas, persistencia, estilos finales y accesibilidad) con evidencia en `docs/pruebas.md`; `node --test`: 34/34. **T9 completada**: `sw.js` cache-first (`maxcode-v1` con `./`, `index.html`, `styles.css`, `contenido.json`, `js/logica.js`, `js/almacen.js`, `js/app.js`), `tests/sw.test.js` (5 pruebas; total 39/39) y registro desde `js/app.js` si hay soporte. Verificado en navegador con el servidor local realmente detenido: recarga de inicio y de `#/leccion/algoritmos` sin conexión, corrección de `BCA` y progreso conservado, consola limpia. Siguiente: **T10** (README, recorrido CA-1 a CA-10, revisión final contra la spec y publicación en GitHub Pages).
+- **Implementación completada** (tareas T1–T10 aprobadas y terminadas el 17/12/2026). `node --test`: **39/39 en verde**. La spec 001 queda **implementada** y los CA-1 a CA-10 verificados (evidencia en `docs/pruebas.md`). **Publicado:** repositorio público <https://github.com/gaboardo/maxcode> y sitio en GitHub Pages <https://gaboardo.github.io/maxcode/> (verificado por HTTPS y en pestaña nueva: inicio, service worker, lección 1 completada y progreso persistente). Próxima fase: **Validación y entrega** (informe PDF y video), sin tareas de código pendientes.
 
 ## Estado
 
 - Idea recibida en versión resumida y versión detallada.
-- Documentos creados: `docs/constitution.md` (aprobada), `especificacion.md` (aprobada), `specs/001-lecciones-cortas/spec.md` (aprobada), `specs/001-lecciones-cortas/contenido.md` (aprobado), `specs/001-lecciones-cortas/plan.md` (aprobado), `specs/001-lecciones-cortas/tasks.md` (aprobadas, T1–T7 hechas), `docs/pruebas.md`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`.
+- Documentos: `docs/constitution.md` (aprobada), `especificacion.md` (aprobada), `specs/001-lecciones-cortas/spec.md` (implementada y validada), `specs/001-lecciones-cortas/contenido.md` (aprobado), `specs/001-lecciones-cortas/plan.md` (aprobado), `specs/001-lecciones-cortas/tasks.md` (T1–T10 completadas), `docs/pruebas.md` (pruebas automáticas T1–T4 y T9; funcionales T5–T10; CA-1 a CA-10), `README.md`, `.nojekyll`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`.
 - Beta de referencia: `C:\Users\Gab\Desktop\de opencode\clon-app` (solo inspiración de pantallas y flujos; no se reutiliza nada).
-- Carpeta nueva del proyecto: `C:\Users\Gab\Desktop\de opencode\clase ip\proyecto-final` (nombre temporal).
+- Carpeta local del proyecto convertida en repositorio Git: `C:\Users\Gab\Desktop\de opencode\clase ip\proyecto-final` (rama `main`, remoto `origin` → `https://github.com/gaboardo/maxcode.git`).
 
 ## Decisiones confirmadas
 
@@ -28,12 +28,12 @@
 
 ## Pendientes (no inventar)
 
-- Publicar el repositorio público en GitHub y activar GitHub Pages (T10); definir nombre del repositorio.
-- Grabar el video de 2–3 minutos y redactar el informe PDF de 5–6 páginas (portada + 4 apartados) con el enlace del video.
+- **Publicación (hecha en T10):** repositorio público <https://github.com/gaboardo/maxcode> (rama `main`, GitHub Pages desde `/` con `.nojekyll`) y sitio <https://gaboardo.github.io/maxcode/>.
+- **Pendientes de entrega:** grabar el video de 2–3 minutos (rostro tipo presentación a cliente) y redactar el informe PDF de 5–6 páginas sin contar portada ni anexos (portada con curso, NRC, título, docente, estudiante y periodo; 4 apartados: idea/alcance, construcción/funcionamiento + pruebas + skills/MCP/herramientas, aprendizaje + aporte IA, enlaces; incluir enlace o archivo del video). No hay tareas de código pendientes.
 
 ## Próximo paso
 
-- Implementar **T10**: redactar `README.md` (ejecutar en local, `node --test`, estructura, alcance, trabajo futuro, publicar en GitHub Pages y nota de versión de caché del service worker), recorrer CA-1 a CA-10 con evidencia (incluido JSON de prueba de dos cursos), revisión final contra la spec y publicación en GitHub Pages.
+- Reportar el cierre de T10 al autor y, con su aprobación, preparar la entrega final (informe PDF y video). Si se cambia algún archivo cacheado, subir antes la versión de `CACHE` en `sw.js` y volver a publicar.
 
 ## Implementación
 
@@ -46,3 +46,4 @@
 - T7 (17/12/2026): guardado con `Almacen.guardarProgreso(estado.progreso)` al acertar en `js/app.js`. Verificado en navegador: `maxcode_progreso_v1` se actualiza en cada acierto; 13 %/1 lección, 50 %/4 lecciones y 100 %/8 lecciones (24 claves) se conservan tras recargar; ejercicios resueltos siguen bloqueados; JSON inválido, versión 2 o `resueltos` con no-strings → 0 % y 8 pendientes sin errores en consola. Evidencia en `docs/pruebas.md`. `node --test` → 34/34.
 - T8 (17/12/2026): estilos finales y accesibilidad en `index.html`, `styles.css` y `js/app.js`. Verificado en navegador a 320/360/768 px (sin scroll horizontal, controles ≥ 44 px, foco visible, skip link, foco al siguiente ejercicio tras acierto, «Lección completada ✓» en vivo, botón deshabilitado sin hover verde, `prefers-reduced-motion` en CSSOM, sin recursos externos, contraste AA; consola limpia). Evidencia en `docs/pruebas.md`. `node --test` → 34/34.
 - T9 (17/12/2026): `sw.js` (caché `maxcode-v1` con 7 URLs, cache-first, limpieza de cachés antiguas, `skipWaiting` y `clients.claim`), registro en `js/app.js` y `tests/sw.test.js` (5 pruebas). Verificado en navegador con el servidor local detenido: recarga sin conexión, lección `algoritmos` y `BCA` resuelto con progreso persistido; consola limpia. Evidencia en `docs/pruebas.md`. `node --test` → 39/39.
+- T10 (17/12/2026): `README.md` (ejecución local, pruebas, estructura, funcionamiento, alcance y trabajo futuro, publicación, nota para subir `CACHE`), `.nojekyll`, recorrido manual CA-1 a CA-10 en navegador (incluida prueba con JSON temporal de dos cursos: «Lógica de programación» 13 % y «Python básico (prueba)» 50 %, avance independiente y persistente), revisión final contra la spec (RF/RNF y criterios marcados como cumplidos). Repositorio público creado, rama `main` publicada, GitHub Pages habilitado desde `/`; verificación de la URL publicada (HTTP 200, archivos idénticos por SHA-256, service worker activo en `/maxcode/`, lección 1 resuelta y progreso persistente en nueva pestaña, consola limpia). Evidencia en `docs/pruebas.md`. `node --test` → 39/39.
