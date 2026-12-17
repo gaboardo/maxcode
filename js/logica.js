@@ -1,0 +1,205 @@
+(function (global) {
+  'use strict';
+
+  var PATRON_NUMERO = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/;
+
+  function normalizarTexto(texto) {
+    if (typeof texto !== 'string') {
+      return '';
+    }
+    return texto.trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function normalizarExpresion(texto) {
+    if (typeof texto !== 'string') {
+      return '';
+    }
+    return texto.replace(/\s+/g, '').toLowerCase();
+  }
+
+  function esNumeroValido(texto) {
+    if (typeof texto !== 'string') {
+      return false;
+    }
+    var recortado = texto.trim();
+    return PATRON_NUMERO.test(recortado) && Number.isFinite(Number(recortado));
+  }
+
+  function compararRespuesta(entrada, correcta, regla) {
+    if (typeof entrada !== 'string' || typeof correcta !== 'string') {
+      return false;
+    }
+    if (regla === 'texto') {
+      return normalizarTexto(entrada) === normalizarTexto(correcta);
+    }
+    if (regla === 'expresion') {
+      return normalizarExpresion(entrada) === normalizarExpresion(correcta);
+    }
+    if (regla === 'numero') {
+      if (!esNumeroValido(entrada) || !esNumeroValido(correcta)) {
+        return false;
+      }
+      return Number(entrada.trim()) === Number(correcta.trim());
+    }
+    return false;
+  }
+
+  function evaluarRespuesta(entrada, ejercicio) {
+    if (typeof entrada !== 'string' || entrada.trim() === '') {
+      return 'vacio';
+    }
+    if (!ejercicio || !compararRespuesta(entrada, ejercicio.respuestaCorrecta, ejercicio.comparacion)) {
+      return 'incorrecto';
+    }
+    return 'correcto';
+  }
+
+  function claveEjercicio(cursoId, leccionId, ejercicioId) {
+    if (typeof cursoId !== 'string' || cursoId === '' ||
+        typeof leccionId !== 'string' || leccionId === '' ||
+        typeof ejercicioId !== 'string' || ejercicioId === '') {
+      return '';
+    }
+    return cursoId + '/' + leccionId + '/' + ejercicioId;
+  }
+
+  function crearProgresoVacio() {
+    return { version: 1, resueltos: [] };
+  }
+
+  function normalizarProgreso(valor) {
+    if (!valor || typeof valor !== 'object' || Array.isArray(valor)) {
+      return crearProgresoVacio();
+    }
+    if (valor.version !== 1 || !Array.isArray(valor.resueltos)) {
+      return crearProgresoVacio();
+    }
+    var vistos = new Set();
+    var resueltos = [];
+    for (var i = 0; i < valor.resueltos.length; i++) {
+      var clave = valor.resueltos[i];
+      if (typeof clave === 'string' && clave.trim() !== '' && !vistos.has(clave)) {
+        vistos.add(clave);
+        resueltos.push(clave);
+      }
+    }
+    return { version: 1, resueltos: resueltos };
+  }
+
+  function agregarResuelto(progreso, clave) {
+    var normalizado = normalizarProgreso(progreso);
+    if (typeof clave !== 'string' || clave.trim() === '') {
+      return normalizado;
+    }
+    if (normalizado.resueltos.indexOf(clave) === -1) {
+      normalizado.resueltos.push(clave);
+    }
+    return normalizado;
+  }
+
+  function estaResuelto(clave, resueltos) {
+    if (typeof clave !== 'string' || clave.trim() === '' || !Array.isArray(resueltos)) {
+      return false;
+    }
+    return resueltos.indexOf(clave) !== -1;
+  }
+
+  function calcularLeccionCompletada(cursoId, leccion, resueltos) {
+    if (!leccion || !Array.isArray(leccion.ejercicios) || leccion.ejercicios.length === 0) {
+      return false;
+    }
+    if (!Array.isArray(resueltos)) {
+      return false;
+    }
+    var resueltosSet = new Set(resueltos);
+    for (var i = 0; i < leccion.ejercicios.length; i++) {
+      var ejercicio = leccion.ejercicios[i];
+      if (!ejercicio) {
+        return false;
+      }
+      var clave = claveEjercicio(cursoId, leccion.id, ejercicio.id);
+      if (!clave || !resueltosSet.has(clave)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function calcularProgresoCurso(curso, resueltos) {
+    if (!curso || !Array.isArray(curso.lecciones) || curso.lecciones.length === 0) {
+      return { totalLecciones: 0, completadas: 0, porcentaje: 0 };
+    }
+    var totalLecciones = curso.lecciones.length;
+    var completadas = 0;
+    for (var i = 0; i < totalLecciones; i++) {
+      if (calcularLeccionCompletada(curso.id, curso.lecciones[i], resueltos)) {
+        completadas++;
+      }
+    }
+    var porcentaje = Math.round((completadas * 100) / totalLecciones);
+    return { totalLecciones: totalLecciones, completadas: completadas, porcentaje: porcentaje };
+  }
+
+  function buscarLeccionPorId(cursos, leccionId) {
+    if (!Array.isArray(cursos) || typeof leccionId !== 'string' || leccionId === '') {
+      return null;
+    }
+    for (var i = 0; i < cursos.length; i++) {
+      var curso = cursos[i];
+      if (!curso || !Array.isArray(curso.lecciones)) {
+        continue;
+      }
+      for (var j = 0; j < curso.lecciones.length; j++) {
+        var leccion = curso.lecciones[j];
+        if (leccion && leccion.id === leccionId) {
+          return { curso: curso, leccion: leccion };
+        }
+      }
+    }
+    return null;
+  }
+
+  function parsearHash(hash) {
+    if (typeof hash !== 'string') {
+      return { vista: 'inicio' };
+    }
+    var coincidencia = /^#\/leccion\/([^/]+)$/.exec(hash);
+    if (!coincidencia) {
+      return { vista: 'inicio' };
+    }
+    var leccionId;
+    try {
+      leccionId = decodeURIComponent(coincidencia[1]);
+    } catch (error) {
+      return { vista: 'inicio' };
+    }
+    if (leccionId === '') {
+      return { vista: 'inicio' };
+    }
+    return { vista: 'leccion', leccionId: leccionId };
+  }
+
+  var api = {
+    normalizarTexto: normalizarTexto,
+    normalizarExpresion: normalizarExpresion,
+    esNumeroValido: esNumeroValido,
+    compararRespuesta: compararRespuesta,
+    evaluarRespuesta: evaluarRespuesta,
+    claveEjercicio: claveEjercicio,
+    crearProgresoVacio: crearProgresoVacio,
+    normalizarProgreso: normalizarProgreso,
+    agregarResuelto: agregarResuelto,
+    estaResuelto: estaResuelto,
+    calcularLeccionCompletada: calcularLeccionCompletada,
+    calcularProgresoCurso: calcularProgresoCurso,
+    buscarLeccionPorId: buscarLeccionPorId,
+    parsearHash: parsearHash,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (global) {
+    global.MaxcodeLogica = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);

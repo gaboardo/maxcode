@@ -1,0 +1,248 @@
+{
+  "mensajes": {
+    "acierto": "¡Correcto! Muy bien.",
+    "error": "Aún no es correcto. Lee la pista e inténtalo de nuevo.",
+    "vacio": "Escribe una respuesta antes de comprobar.",
+    "prefijoPista": "Pista: "
+  },
+  "cursos": [
+    {
+      "id": "logica",
+      "nombre": "Lógica de programación",
+      "lecciones": [
+        {
+          "id": "algoritmos",
+          "titulo": "Algoritmos y secuencia",
+          "explicacion": "Un algoritmo es una lista de pasos ordenados para resolver un problema. Cada paso debe ser claro y el orden importa: si cambias los pasos de lugar, el resultado puede ser distinto.",
+          "ejemplo": "Para preparar un vaso de agua con limón: 1) Llena el vaso de agua. 2) Corta el limón. 3) Exprime el limón en el vaso. 4) Revuelve.",
+          "ejercicios": [
+            {
+              "id": "1.1",
+              "enunciado": "Ordena los pasos para calcular el doble de un número. Escribe solo las letras en orden: (A) Muestra el resultado, (B) Toma un número, (C) Multiplícalo por 2.",
+              "respuestaCorrecta": "BCA",
+              "comparacion": "expresion",
+              "pista": "Primero necesitas un número; después operas con él y al final muestras el resultado."
+            },
+            {
+              "id": "1.2",
+              "enunciado": "Sigue el algoritmo: 1) Toma 4. 2) Súmale 3. 3) Multiplica el resultado por 2. ¿Cuál es el resultado final?",
+              "respuestaCorrecta": "14",
+              "comparacion": "numero",
+              "pista": "Primero suma 4 + 3; después multiplica ese resultado por 2."
+            },
+            {
+              "id": "1.3",
+              "enunciado": "Sigue el algoritmo: 1) Toma 10. 2) Réstale 6. 3) Multiplica el resultado por 3. ¿Cuál es el resultado final?",
+              "respuestaCorrecta": "12",
+              "comparacion": "numero",
+              "pista": "Primero resta 10 - 6; después multiplica ese resultado por 3."
+            }
+          ]
+        },
+        {
+          "id": "variables",
+          "titulo": "Variables y tipos de datos",
+          "explicacion": "Una variable es un nombre que guarda un dato para usarlo más adelante. Los datos básicos son números, textos (entre comillas) y valores de verdad: verdadero o falso (también llamados booleanos).",
+          "ejemplo": "edad = 25 guarda el número 25 en la variable edad. nombre = \"Ana\" guarda un texto. activo = verdadero guarda un valor de verdad.",
+          "ejercicios": [
+            {
+              "id": "2.1",
+              "enunciado": "Escribe una asignación que guarde el número 7 en una variable llamada `puntos`.",
+              "respuestaCorrecta": "puntos = 7",
+              "comparacion": "expresion",
+              "pista": "Escribe el nombre de la variable, el signo = y el número 7."
+            },
+            {
+              "id": "2.2",
+              "enunciado": "¿Qué tipo de dato es `\"hola\"`? Responde con una palabra: número, texto o booleano.",
+              "respuestaCorrecta": "texto",
+              "comparacion": "texto",
+              "pista": "Está entre comillas: representa palabras, no un número ni verdadero/falso."
+            },
+            {
+              "id": "2.3",
+              "enunciado": "Si base = 4 y resultado = base + 2, ¿qué valor guarda la variable resultado?",
+              "respuestaCorrecta": "6",
+              "comparacion": "numero",
+              "pista": "resultado suma 2 al valor que ya tenía base."
+            }
+          ]
+        },
+        {
+          "id": "operadores",
+          "titulo": "Operadores y expresiones",
+          "explicacion": "Una expresión combina números y operadores como + (suma), - (resta), * (multiplicación) y / (división). Primero se resuelven la multiplicación y la división, y después las sumas y las restas. Los paréntesis mandan: lo que está dentro se calcula primero.",
+          "ejemplo": "2 + 3 * 4 = 14 porque primero se hace 3 * 4 = 12 y luego 2 + 12 = 14. (2 + 3) * 4 = 20 porque primero se hace el paréntesis.",
+          "ejercicios": [
+            {
+              "id": "3.1",
+              "enunciado": "¿Cuál es el resultado de 6 + 4 * 2?",
+              "respuestaCorrecta": "14",
+              "comparacion": "numero",
+              "pista": "Primero resuelve la multiplicación 4 * 2; después suma 6."
+            },
+            {
+              "id": "3.2",
+              "enunciado": "¿Cuál es el resultado de (6 + 4) * 2?",
+              "respuestaCorrecta": "20",
+              "comparacion": "numero",
+              "pista": "Lo que está entre paréntesis se resuelve primero."
+            },
+            {
+              "id": "3.3",
+              "enunciado": "¿Cuál es el resultado de 20 / 4 + 3?",
+              "respuestaCorrecta": "8",
+              "comparacion": "numero",
+              "pista": "Primero resuelve la división 20 / 4; después suma 3."
+            }
+          ]
+        },
+        {
+          "id": "decisiones",
+          "titulo": "Decisiones",
+          "explicacion": "Una decisión elige entre dos o más caminos según una condición. La condición es una pregunta que se responde con verdadero o falso: si es verdadera se hace una acción; si es falsa se hace otra o ninguna.",
+          "ejemplo": "SI la temperatura es mayor que 30, usa polo. SI NO, usa casaca. Si la temperatura es 25, la condición es falsa y se usa casaca.",
+          "ejercicios": [
+            {
+              "id": "4.1",
+              "enunciado": "Con edad = 15, ¿la condición «edad es mayor o igual que 18» da verdadero o falso? Responde con una palabra.",
+              "respuestaCorrecta": "falso",
+              "comparacion": "texto",
+              "pista": "15 todavía no llega a 18."
+            },
+            {
+              "id": "4.2",
+              "enunciado": "¿Cuál es el menor número entero que hace verdadera la condición «edad es mayor o igual que 18»?",
+              "respuestaCorrecta": "18",
+              "comparacion": "numero",
+              "pista": "Busca el número exacto donde empieza a cumplirse la condición."
+            },
+            {
+              "id": "4.3",
+              "enunciado": "Un algoritmo dice: SI puntos >= 10 ENTONCES muestra «Aprobado»; SI NO, muestra «Sigue practicando». Si puntos = 7, ¿qué mensaje se muestra?",
+              "respuestaCorrecta": "Sigue practicando",
+              "comparacion": "texto",
+              "pista": "7 es menor que 10, así que se ejecuta la rama del SI NO."
+            }
+          ]
+        },
+        {
+          "id": "condiciones",
+          "titulo": "Condiciones compuestas",
+          "explicacion": "Puedes combinar varias condiciones en una sola. La palabra Y exige que las dos sean verdaderas. La palabra O pide que al menos una sea verdadera. La palabra NO invierte el valor: lo verdadero pasa a falso y lo falso a verdadero.",
+          "ejemplo": "Si edad es mayor o igual que 18 Y tienes_entrada es verdadero, entonces puedes entrar. Con 20 años y entrada, ambas condiciones son verdaderas y se cumple. Con 15 años, la primera es falsa y la condición completa es falsa.",
+          "ejercicios": [
+            {
+              "id": "5.1",
+              "enunciado": "Si A es verdadero y B es falso, ¿cuánto vale «A Y B»? Responde: verdadero o falso.",
+              "respuestaCorrecta": "falso",
+              "comparacion": "texto",
+              "pista": "Para que Y sea verdadero, las dos partes deben ser verdaderas."
+            },
+            {
+              "id": "5.2",
+              "enunciado": "Si A es verdadero y B es falso, ¿cuánto vale «A O B»? Responde: verdadero o falso.",
+              "respuestaCorrecta": "verdadero",
+              "comparacion": "texto",
+              "pista": "Con O basta que una de las dos partes sea verdadera."
+            },
+            {
+              "id": "5.3",
+              "enunciado": "Si A es verdadero, ¿cuánto vale «NO A»? Responde: verdadero o falso.",
+              "respuestaCorrecta": "falso",
+              "comparacion": "texto",
+              "pista": "NO cambia el valor por su opuesto."
+            }
+          ]
+        },
+        {
+          "id": "repeticion",
+          "titulo": "Repetición: bucles",
+          "explicacion": "Un bucle repite uno o varios pasos varias veces. Puede indicar un número fijo de repeticiones o repetir mientras una condición siga siendo verdadera.",
+          "ejemplo": "REPETIR 3 VECES: aplaudir. El paso se ejecuta 3 veces. MIENTRAS queden monedas: saca una moneda. El paso se repite hasta que no queden monedas.",
+          "ejercicios": [
+            {
+              "id": "6.1",
+              "enunciado": "Un contador empieza en 0. El bucle dice: REPETIR 4 VECES: suma 2 al contador. ¿Cuánto vale el contador al final?",
+              "respuestaCorrecta": "8",
+              "comparacion": "numero",
+              "pista": "Empieza en 0 y suma 2 en cada una de las 4 vueltas."
+            },
+            {
+              "id": "6.2",
+              "enunciado": "El contador empieza en 1. MIENTRAS el contador sea menor que 4: muestra el contador y súmale 1. ¿Cuántas veces se muestra el contador?",
+              "respuestaCorrecta": "3",
+              "comparacion": "numero",
+              "pista": "Se muestra mientras el contador vale 1, 2 o 3."
+            },
+            {
+              "id": "6.3",
+              "enunciado": "Un contador empieza en 0. MIENTRAS el contador sea menor que 5: suma 1 al contador. ¿Cuántas veces se repite el paso?",
+              "respuestaCorrecta": "5",
+              "comparacion": "numero",
+              "pista": "Se repite con el contador en 0, 1, 2, 3 y 4; cuando llega a 5 el bucle termina."
+            }
+          ]
+        },
+        {
+          "id": "listas",
+          "titulo": "Listas o colecciones",
+          "explicacion": "Una lista guarda varios datos en orden dentro de una sola variable. Cada elemento tiene una posición que empieza a contarse desde 0: el primero está en la posición 0, el segundo en la 1 y así.",
+          "ejemplo": "frutas = [\"manzana\", \"pera\", \"uva\"]. frutas[0] es \"manzana\"; frutas[2] es \"uva\". La lista tiene 3 elementos.",
+          "ejercicios": [
+            {
+              "id": "7.1",
+              "enunciado": "Si colores = [\"rojo\", \"verde\", \"azul\", \"negro\"], ¿qué color está en la posición 1?",
+              "respuestaCorrecta": "verde",
+              "comparacion": "texto",
+              "pista": "La posición 0 es el primer elemento; la posición 1 es el segundo."
+            },
+            {
+              "id": "7.2",
+              "enunciado": "¿Cuántos elementos tiene la lista colores = [\"rojo\", \"verde\", \"azul\", \"negro\"]?",
+              "respuestaCorrecta": "4",
+              "comparacion": "numero",
+              "pista": "Cuenta cada valor separado por comas entre los corchetes."
+            },
+            {
+              "id": "7.3",
+              "enunciado": "Si numeros = [10, 20, 30], ¿cuánto vale numeros[0] + numeros[2]?",
+              "respuestaCorrecta": "40",
+              "comparacion": "numero",
+              "pista": "numeros[0] es 10 y numeros[2] es 30; después súmalos."
+            }
+          ]
+        },
+        {
+          "id": "funciones",
+          "titulo": "Funciones o subalgoritmos",
+          "explicacion": "Una función (o subalgoritmo) es un bloque de pasos con nombre que puedes usar varias veces. Puede recibir datos de entrada (parámetros) y devolver un resultado. Así evitas repetir el mismo procedimiento.",
+          "ejemplo": "La función doble(numero) devuelve numero * 2. Si llamas a doble(5), el resultado es 10. Si llamas a doble(8), el resultado es 16.",
+          "ejercicios": [
+            {
+              "id": "8.1",
+              "enunciado": "Si la función doble(numero) devuelve numero * 2, ¿cuál es el resultado de doble(9)?",
+              "respuestaCorrecta": "18",
+              "comparacion": "numero",
+              "pista": "Multiplica 9 por 2."
+            },
+            {
+              "id": "8.2",
+              "enunciado": "La función suma(a, b) devuelve a + b. ¿Cuál es el resultado de suma(4, 6)?",
+              "respuestaCorrecta": "10",
+              "comparacion": "numero",
+              "pista": "Sustituye a por 4 y b por 6; después suma."
+            },
+            {
+              "id": "8.3",
+              "enunciado": "La función esPar(numero) devuelve verdadero si el número se puede dividir entre 2 sin que sobre nada, y falso si no. ¿Cuánto devuelve esPar(7)? Responde: verdadero o falso.",
+              "respuestaCorrecta": "falso",
+              "comparacion": "texto",
+              "pista": "7 no se puede dividir exactamente entre 2: sobra 1."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
