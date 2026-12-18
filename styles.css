@@ -54,6 +54,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
+  overflow-x: hidden;
 }
 
 /* Skip link */
@@ -93,6 +94,7 @@ body {
   margin: 0 auto;
   padding-right: clamp(20px, 4cqi, 52px);
   padding-left: clamp(20px, 4cqi, 52px);
+  container-type: inline-size;
 }
 
 /* Foco visible global */
@@ -153,13 +155,19 @@ main {
 /* Hero */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   align-items: center;
   gap: clamp(28px, 5cqi, 64px);
   padding: clamp(30px, 5cqi, 58px) 0 clamp(44px, 6cqi, 82px);
 }
 
 .hero__copy { max-width: 680px; min-width: 0; }
+
+@container (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}
 
 .kicker {
   display: inline-flex;
@@ -216,6 +224,8 @@ main {
   color: var(--mc-muted);
   font-size: 16px;
   line-height: 1.62;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .acciones {
@@ -475,6 +485,7 @@ main {
   text-decoration: none;
   color: inherit;
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  min-width: 0;
 }
 
 .leccion-item:hover {
@@ -626,6 +637,8 @@ main {
   color: var(--mc-muted);
   font-size: clamp(15px, 1.55cqi, 18px);
   line-height: 1.62;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .leccion-cabecera__meta {
@@ -659,12 +672,15 @@ main {
   margin-bottom: 34px;
 }
 
+.grid-2 > * { min-width: 0; }
+
 .panel {
   padding: 20px;
   border: 2px solid var(--mc-line);
   border-radius: 4px;
   background: var(--mc-surface);
   box-shadow: 4px 4px 0 var(--mc-shadow);
+  min-width: 0;
 }
 
 .panel--ejemplo {
@@ -684,6 +700,8 @@ main {
   margin: 0;
   font-size: 14px;
   line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Ejercicios */
@@ -704,6 +722,7 @@ main {
   background: var(--mc-surface);
   box-shadow: 4px 4px 0 var(--mc-shadow);
   transition: border-color 160ms ease, box-shadow 160ms ease;
+  min-width: 0;
 }
 
 .ejercicio--resuelto {
@@ -740,6 +759,8 @@ main {
   margin: 0 0 14px;
   font-size: 14px;
   line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ejercicio__row {
