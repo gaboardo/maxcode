@@ -1,12 +1,18 @@
 (function () {
   'use strict';
 
-  var CACHE = 'maxcode-v1';
+  var CACHE = 'maxcode-v2';
   var ARCHIVOS = [
     './',
     './index.html',
+    './fuentes.css',
     './styles.css',
     './contenido.json',
+    './fuentes/PressStart2P-400.woff2',
+    './fuentes/SpaceGrotesk-400.woff2',
+    './fuentes/SpaceGrotesk-700.woff2',
+    './fuentes/JetBrainsMono-400.woff2',
+    './fuentes/JetBrainsMono-500.woff2',
     './js/logica.js',
     './js/almacen.js',
     './js/app.js',

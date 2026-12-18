@@ -8,9 +8,9 @@ Página web para que una persona que empieza desde cero aprenda a programar prac
 
 La primera versión incluye un curso completo, **Lógica de programación**, que enseña lógica sin un lenguaje concreto (sin sintaxis de Python, JavaScript u otro). Los datos y la pantalla se organizan desde el inicio para admitir varios cursos por lenguaje; en la v1 solo existe el curso de lógica. Los demás cursos quedan como trabajo futuro (se agregarían como contenido JSON).
 
-Nombre elegido: **Maxcode**. Estilo visual de la primera versión: **minimalista** (el autor quiere probar más estilos más adelante).
+Nombre elegido: **Maxcode**. Estilo visual elegido: **Arcade** (inspirado en la cultura 8-bit y el retro-gaming, con acentos pixel y paleta de alto contraste).
 
-Proyecto final de Introducción a la Programación. Esta versión se construye desde cero a partir de esta especificación. La beta en `clon-app` (inspirada en Codedex) solo sirve como referencia de pantallas y flujos; no se reutiliza código, diseño ni textos.
+Proyecto final de Introducción a la Programación. Esta versión se construye desde cero a partir de esta especificación. La beta en `clon-app` (inspirada en Codedex) solo sirvió como referencia inicial de pantallas y flujos; no se reutiliza código ni diseño de la misma. El diseño actual se basa en el laboratorio de diseño realizado en la Fase 4.
 
 ## Usuarios
 
@@ -99,7 +99,7 @@ Si una respuesta no cumple la regla del ejercicio, cuenta como incorrecta.
 - Curso de la v1: **Lógica de programación**, con **8 lecciones** y **3 ejercicios por lección** (24 ejercicios). Temas: algoritmos, variables, operadores, decisiones, condiciones compuestas, bucles, listas y funciones. Contenido aprobado en `contenido.md`.
 - Estructura multi-curso: el JSON guarda una lista de cursos; la v1 trae solo el curso de lógica. Añadir más cursos (por ejemplo, de otros lenguajes) no debe requerir cambiar la lógica de corrección ni la de progreso.
 - Mensajes aprobados: acierto, error, campo vacío y prefijo de pista (definidos en `contenido.md`).
-- Nombre: **Maxcode** (confirmado). Estilo visual: **minimalista** en la primera versión; probar más estilos queda como trabajo futuro.
+- Nombre: **Maxcode** (confirmado). Estilo visual: **Arcade** (aprobado tras laboratorio de diseño en Fase 4).
 - Datos guardados: progreso en localStorage (clave y forma se definen en el plan).
 
 ## Casos límite
@@ -117,7 +117,7 @@ Si una respuesta no cumple la regla del ejercicio, cuenta como incorrecta.
 - Cursos de lenguajes adicionales (Python, JavaScript, etc.): la estructura queda lista, pero la v1 solo incluye el curso de lógica. Los demás cursos se agregarían como JSON.
 - Ejecución de código real en el navegador.
 - Ranking.
-- Modo oscuro y estilos visuales alternativos (la v1 es minimalista).
+- Modo oscuro y estilos visuales alternativos adicionales (la v1 es Arcade).
 - Servidor, base de datos o sincronización entre dispositivos.
 - Racha de días practicando (confirmado como trabajo futuro).
 - Reutilizar código, diseño o textos de la beta `clon-app` o de Codedex.
@@ -156,7 +156,7 @@ Ninguna. Todas las decisiones fueron confirmadas por el autor el 17/12/2026.
 
 ## Decisiones confirmadas
 
-- Nombre: **Maxcode**. Estilo visual de la primera versión: **minimalista**; explorar más estilos queda como trabajo futuro.
+- Nombre: **Maxcode**. Estilo visual: **Arcade** (aprobado tras laboratorio de diseño en Fase 4).
 - Lenguaje/curso de la v1: **Lógica de programación** (sin lenguaje concreto), 8 lecciones × 3 ejercicios (24 ejercicios), contenido aprobado.
 - Estructura multi-curso: los datos y la pantalla admiten varios cursos por lenguaje; la v1 incluye solo el curso de lógica; otros lenguajes quedan como JSON a futuro.
 - Regla de comparación: cada ejercicio declara su propia regla; catálogo aprobado: `texto`, `expresion`, `numero`.

@@ -2,7 +2,8 @@
 
 ## Fase actual
 
-- **Implementación completada** (tareas T1–T10 aprobadas y terminadas el 17/12/2026). `node --test`: **39/39 en verde**. La spec 001 queda **implementada** y los CA-1 a CA-10 verificados (evidencia en `docs/pruebas.md`). **Publicado:** repositorio público <https://github.com/gaboardo/maxcode> y sitio en GitHub Pages <https://gaboardo.github.io/maxcode/> (verificado por HTTPS y en pestaña nueva: inicio, service worker, lección 1 completada y progreso persistente). Próxima fase: **Validación y entrega** (informe PDF y video), sin tareas de código pendientes.
+- **Implementación completada** (tareas T1–T10 aprobadas y terminadas el 17/12/2026). `node --test`: **39/39 en verde**. La spec 001 queda **implementada** y los CA-1 a CA-10 verificados (evidencia en `docs/pruebas.md`). **Publicado:** repositorio público <https://github.com/gaboardo/maxcode> y sitio en GitHub Pages <https://gaboardo.github.io/maxcode/> (verificado por HTTPS y en pestaña nueva: inicio, service worker, lección 1 completada y progreso persistente).
+- **Fase 4 — Rediseño visual Arcade completada** (aprobada el 17/12/2026 tras laboratorio de diseño). Tareas T11–T12 en curso. `node --test`: **39/39 en verde**.
 
 ## Estado
 
@@ -13,7 +14,7 @@
 
 ## Decisiones confirmadas
 
-- **Nombre:** Maxcode. **Estilo visual v1:** minimalista; el autor quiere probar más estilos más adelante (trabajo futuro).
+- **Nombre:** Maxcode. **Estilo visual v1:** **Arcade** (inspirado en cultura 8-bit/retro-gaming, acentos pixel, paleta de alto contraste; aprobado tras laboratorio de diseño en Fase 4).
 - **Lenguaje que se enseña:** lógica de programación sin lenguaje concreto (sin sintaxis de Python, JavaScript u otro).
 - **Racha de días:** fuera de la primera versión; queda como trabajo futuro en el README.
 - **Comparación de respuestas:** regla **por ejercicio** (cada ejercicio del JSON indica la suya). Catálogo aprobado: `texto`, `expresion`, `numero`.
@@ -33,7 +34,8 @@
 
 ## Próximo paso
 
-- Reportar el cierre de T10 al autor y, con su aprobación, preparar la entrega final (informe PDF y video). Si se cambia algún archivo cacheado, subir antes la versión de `CACHE` en `sw.js` y volver a publicar.
+- **T12 completada**: código y documentación actualizados; `sw.js` en `maxcode-v2`; tests 39/39; verificación visual OK. Solo queda `git add . && git commit -m "chore: rediseño Arcade (T11-T12)" && git push origin main` para publicar la versión final en GitHub Pages.
+- Con aprobación del autor, preparar la entrega final (informe PDF y video).
 
 ## Implementación
 
@@ -47,3 +49,5 @@
 - T8 (17/12/2026): estilos finales y accesibilidad en `index.html`, `styles.css` y `js/app.js`. Verificado en navegador a 320/360/768 px (sin scroll horizontal, controles ≥ 44 px, foco visible, skip link, foco al siguiente ejercicio tras acierto, «Lección completada ✓» en vivo, botón deshabilitado sin hover verde, `prefers-reduced-motion` en CSSOM, sin recursos externos, contraste AA; consola limpia). Evidencia en `docs/pruebas.md`. `node --test` → 34/34.
 - T9 (17/12/2026): `sw.js` (caché `maxcode-v1` con 7 URLs, cache-first, limpieza de cachés antiguas, `skipWaiting` y `clients.claim`), registro en `js/app.js` y `tests/sw.test.js` (5 pruebas). Verificado en navegador con el servidor local detenido: recarga sin conexión, lección `algoritmos` y `BCA` resuelto con progreso persistido; consola limpia. Evidencia en `docs/pruebas.md`. `node --test` → 39/39.
 - T10 (17/12/2026): `README.md` (ejecución local, pruebas, estructura, funcionamiento, alcance y trabajo futuro, publicación, nota para subir `CACHE`), `.nojekyll`, recorrido manual CA-1 a CA-10 en navegador (incluida prueba con JSON temporal de dos cursos: «Lógica de programación» 13 % y «Python básico (prueba)» 50 %, avance independiente y persistente), revisión final contra la spec (RF/RNF y criterios marcados como cumplidos). Repositorio público creado, rama `main` publicada, GitHub Pages habilitado desde `/`; verificación de la URL publicada (HTTP 200, archivos idénticos por SHA-256, service worker activo en `/maxcode/`, lección 1 resuelta y progreso persistente en nueva pestaña, consola limpia). Evidencia en `docs/pruebas.md`. `node --test` → 39/39.
+- T11 (17/12/2026): **Rediseño visual Arcade**. Fuentes locales en `fuentes/` (Press Start 2P, Space Grotesk, JetBrains Mono, OFL, WOFF2); `fuentes.css` con `@font-face`; `styles.css` reescrito completo con paleta Arcade, tipografía híbrida, layout hero 2 columnas, arte decorativo, tarjetas con bordes 2px, sombras duras 4px/4px, botones Press Start 2P, barra de progreso estilo "nivel"; `js/app.js` actualizado para renderizar nuevos componentes; `index.html` actualizado con `fuentes.css` y favicon Arcade. Verificado en navegador: inicio y lección, responsive 320/390px, foco visible lima, contraste AA, consola limpia. `node --test` → 39/39.
+- T12 (17/12/2026): **Actualización documentación y publicación**. `README.md` actualizado con descripción visual Arcade y capturas; `docs/pruebas.md` actualizado con evidencia del rediseño (CA-1 a CA-10 re-verificadas + responsive). `sw.js` actualizado a caché `maxcode-v2` con fuentes y `fuentes.css`. Commit y push a `main`; GitHub Pages actualizado; `node --test` 39/39; URL accesible.

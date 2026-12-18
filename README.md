@@ -2,20 +2,20 @@
 
 Página web estática para aprender a programar con **lecciones cortas, ejemplos y ejercicios que se corrigen solos**. El avance se guarda en el propio navegador, sin cuentas ni servidor.
 
-> Proyecto final de **Introducción a la Programación**. Versión 1: curso **Lógica de programación** (8 lecciones × 3 ejercicios = 24 ejercicios). Contenido y mensajes redactados con ayuda de IA, revisados y aprobados por el autor.
+> Proyecto final de **Introducción a la Programación**. Versión 1: curso **Lógica de programación** (8 lecciones × 3 ejercicios = 24 ejercicios). Contenido y mensajes redactados con ayuda de IA, revisados y aprobados por el autor. **Estilo visual:** Arcade (inspirado en cultura 8-bit/retro-gaming, paleta de alto contraste, acentos pixel).
 
 **Sitio publicado:** <https://gaboardo.github.io/maxcode/> · **Repositorio:** <https://github.com/gaboardo/maxcode>
 
 ## Qué incluye la versión 1
 
-- Pantalla de inicio con el curso «Lógica de programación», su porcentaje de avance, barra de progreso y las 8 lecciones en orden (completadas o pendientes).
+- Pantalla de inicio con el curso «Lógica de programación», su porcentaje de avance, barra de progreso estilo "nivel" y las 8 lecciones en orden (completadas o pendientes).
 - Lecciones con explicación breve, ejemplo y 3 ejercicios autocorregidos.
 - Reglas de comparación por ejercicio: `texto`, `expresion` y `numero`.
 - Aviso si se comprueba con el campo vacío; error con pista y reintentos ilimitados si la respuesta falla; bloqueo del ejercicio cuando se acierta.
 - Progreso guardado en `localStorage` (clave `maxcode_progreso_v1`); se conserva al recargar o volver a abrir la página.
 - Uso sin conexión después de la primera visita gracias a un service worker (`sw.js`).
-- Diseño minimalista adaptable desde 320 px, navegación por teclado, foco visible, mensajes en vivo y respeto por `prefers-reduced-motion`.
-- Todo en español y con HTML, CSS y JavaScript puros: sin frameworks, librerías, npm, bundler, backend, base de datos ni recursos externos.
+- Diseño **Arcade** adaptable desde 320 px: hero a dos columnas con arte decorativo, tarjetas con bordes duros y sombras "hard", botones con tipografía pixel, navegación por teclado, foco visible (lima), mensajes en vivo y respeto por `prefers-reduced-motion`.
+- Todo en español y con HTML, CSS y JavaScript puros: sin frameworks, librerías, npm, bundler, backend, base de datos ni recursos externos (fuentes autoalojadas OFL).
 
 ## Cómo ejecutarlo en local
 
@@ -54,9 +54,16 @@ La evidencia de las pruebas funcionales en navegador (incluido el recorrido de l
 ```text
 .
 ├── index.html                  # Cáscara HTML, aviso <noscript> y carga de scripts
-├── styles.css                  # Estilos minimalistas, responsive y accesibles
+├── fuentes.css                 # @font-face para fuentes autoalojadas (OFL, WOFF2)
+├── styles.css                  # Estilos Arcade, responsive y accesibles
 ├── sw.js                       # Service worker cache-first (caché maxcode-v1)
 ├── contenido.json              # Cursos, lecciones, ejercicios, pistas y mensajes
+├── fuentes/
+│   ├── PressStart2P-400.woff2
+│   ├── SpaceGrotesk-400.woff2
+│   ├── SpaceGrotesk-700.woff2
+│   ├── JetBrainsMono-400.woff2
+│   └── JetBrainsMono-500.woff2
 ├── js/
 │   ├── logica.js               # Funciones puras de comparación, progreso y ruta
 │   ├── almacen.js              # Lectura/escritura defensiva en localStorage
@@ -73,7 +80,7 @@ La evidencia de las pruebas funcionales en navegador (incluido el recorrido de l
 │   └── 001-lecciones-cortas/
 │       ├── spec.md             # Especificación aprobada (requisitos y CA-1 a CA-10)
 │       ├── plan.md             # Plan técnico y decisiones
-│       ├── tasks.md            # Tareas T1–T10
+│       ├── tasks.md            # Tareas T1–T12
 │       └── contenido.md        # Contenido aprobado de las 8 lecciones
 ├── especificacion.md           # Especificación inicial del proyecto
 ├── MEMORY.md                   # Bitácora de estado del proceso SDD
@@ -126,7 +133,7 @@ Esta versión es intencionalmente pequeña y no incluye:
 - **Cursos de lenguajes adicionales** (Python, JavaScript, etc.). Los datos y la pantalla ya admiten varios cursos: añadir uno consiste en agregar otro objeto a `cursos` en el JSON; el avance se calcula por separado para cada uno.
 - **Ejecución real de código** en el navegador.
 - **Ranking** o comparación entre usuarios.
-- **Modo oscuro** y estilos visuales alternativos (la v1 es minimalista).
+- **Modo oscuro** y estilos visuales alternativos adicionales (la v1 es Arcade).
 - **Sincronización** entre dispositivos, servidor o base de datos.
 - **Racha de días** practicando.
 - Reutilizar código, diseño o textos de otras aplicaciones (la beta `clon-app` o Codedex solo sirvieron como referencia de pantallas y flujos).

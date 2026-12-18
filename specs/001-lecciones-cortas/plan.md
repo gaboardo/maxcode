@@ -22,7 +22,7 @@ Aplicación web estática de una sola página (SPA ligera) en HTML, CSS y JavaSc
 | --- | --- | --- |
 | `contenido.json` | Datos del curso «Lógica de programación» (8 lecciones × 3 ejercicios) y mensajes, volcados desde `contenido.md`. | RF-1 a RF-13, RNF-4, RNF-8 |
 | `index.html` | Estructura: `<main id="app">`, meta viewport, título «Maxcode», aviso `<noscript>`, carga ordenada de scripts (`logica.js`, `almacen.js`, `app.js`). | RNF-1, RNF-6, RNF-8 |
-| `styles.css` | Diseño minimalista responsive, estados visuales (éxito, error, pista, resuelto), foco accesible. | RNF-6, RNF-8 |
+| `styles.css` | Diseño **Arcade** responsive (inspirado en cultura 8-bit/retro-gaming), estados visuales (éxito, error, pista, resuelto), foco accesible. | RNF-6, RNF-8 |
 | `js/logica.js` | Funciones puras: normalización y comparación de respuestas, evaluación, claves de ejercicio, normalización de progreso, cálculo de lección completada y avance por curso, búsqueda de lección y parseo de ruta. | RF-4 a RF-8b, RF-12, RF-13, RNF-5 |
 | `js/almacen.js` | Leer y guardar progreso en `localStorage` con lectura defensiva; acepta un `storage` inyectable para pruebas. | RF-10, RF-11, RF-13 |
 | `js/app.js` | Estado en memoria, `fetch('contenido.json')`, render de inicio y lección, eventos, mensajes, navegación por hash, registro del service worker. | RF-1 a RF-13, RNF-2, RNF-7 |
@@ -162,23 +162,22 @@ CALCULAR PROGRESO DEL CURSO:
   porcentaje ← totalLecciones == 0 ? 0 : redondear(completadas * 100 / totalLecciones)
 ```
 
-## 6. Interfaz (estilo minimalista, responsive)
+## 6. Interfaz (estilo Arcade, responsive)
 
-- **Marca:** «Maxcode» como texto; sin logo externo ni fuentes remotas. Tipografía sans del sistema; monoespaciada del sistema solo para ejemplos tipo código.
-- **Paleta:** fondo `#f6f6f3`, superficie `#ffffff`, tinta `#17181a`, texto secundario `#62666e`, acento verde azulado `#2f6f5e`, borde `#e4e4df`, éxito `#1e7a4d`, error `#b42318`, aviso `#b54708`. Sin modo oscuro en la v1.
-- **Estructura:** contenedor centrado de máximo 760 px, una columna, mucho aire; tarjetas con borde fino y esquinas redondeadas (12–16 px); foco visible (`:focus-visible`) con contorno del acento.
+- **Marca:** «Maxcode» con tipografía de acento pixel (Press Start 2P) para el punto y elementos de marca; textos principales en Space Grotesk (sans moderna) y monoespaciada JetBrains Mono para datos numéricos y ejemplos tipo código.
+- **Paleta Arcade:** fondo noche `#0a0f24`, panel `#141d3f`, tinta hueso `#f5f1e6`, texto secundario `#9aa6cf`, acento lima `#c6ff4a`, acento tinta `#0a0f24`, coral error `#ff7a59`, línea `#2b3a72`, superficie `#141d3f`. Sin modo oscuro (la v1 ya es oscura por defecto).
+- **Estructura:** contenedor centrado de máximo 1180 px, layout de dos columnas en hero (copia + arte) y una columna en lecciones; tarjetas con borde 2px, esquinas marcadas (4px–8px), sombras "hard" 4px/4px `#050814`; foco visible con contorno lima.
 - **Pantalla de inicio (`#/`):**
-  - Encabezado con marca «Maxcode» y frase corta («Aprende lógica de programación en lecciones cortas»).
-  - Por cada curso: tarjeta con nombre, barra de avance (`role="progressbar"` con `aria-valuenow`), texto «X % · n de m lecciones completadas».
-  - Lista ordenada de lecciones: número, título, estado textual «Completada» (con ✓) o «Pendiente» y enlace a la lección. En la v1 hay un solo curso.
+  - Barra superior con marca, navegación y chip de avance; fondo con patrón de puntos y gradientes radiales sutiles.
+  - Hero a dos columnas: copia (kicker pixel, título grande con text-shadow y subrayado pixel, lead, botones CTA con Press Start 2P, barra de progreso estilo "nivel" con gradiente escalonado) + arte decorativo (tile central con nivel, chips flotantes, estrellas, grid rotado).
+  - Lista de lecciones en grid 2 columnas (desktop): tarjetas con número en pixel, hover con sombra dura y desplazamiento, estado "Completada" en lima, "Siguiente" en azul cielo.
 - **Pantalla de lección (`#/leccion/<id>`):**
-  - Enlace «← Volver al inicio» (`#/`).
-  - Título de lección, explicación y bloque de ejemplo con estilo de cuadro de código.
-  - Tarjetas de ejercicio: número, enunciado, `<form>` con `<label>` visible u oculto accesible, `<input type="text">`, botón «Comprobar», zona de mensaje con `aria-live="polite"` y pista.
-  - Estados: acierto (verde, mensaje `acierto`), error (rojo, mensaje `error` + `Pista: …`), vacío (aviso, mensaje `vacio`), resuelto (badge «Resuelto ✓», mensaje de acierto, input y botón deshabilitados).
-- **Responsive:** a partir de 320 px sin scroll horizontal; botones y campos con altura táctil ≥ 44 px; en escritorio la misma columna centrada.
-- **Accesibilidad:** HTML semántico (`header`, `main`, `section`, `ol`, `form`, `label`), estados no solo por color (texto «Resuelto» / «Completada», mensajes), `aria-live="polite"` en mensajes, foco visible, botones con `type`.
-- **Movimiento:** transiciones cortas (150 ms) y respeto por `prefers-reduced-motion`.
+  - Enlace «← Volver» estilo terminal, cabecera de lección, paneles de explicación y ejemplo con bordes duros y sombras.
+  - Tarjetas de ejercicio: cabecera con número pixel, enunciado, input monoespaciado en fondo oscuro, botón primario lima con sombra dura y texto pixel, retroalimentación con acentos lima/coral.
+  - Estados: acierto (lima), error (coral + pista), vacío (aviso ámbar), resuelto (borde lima, input y botón deshabilitados con opacidad).
+- **Responsive:** a partir de 320 px sin scroll horizontal; hero pasa a una columna (arte abajo), botones a ancho completo, grid de lecciones a 1 columna, navegación superior oculta; botones y campos con altura táctil ≥ 48 px.
+- **Accesibilidad:** HTML semántico (`header`, `main`, `section`, `ol`, `form`, `label`), estados no solo por color (texto «Resuelto» / «Completada», mensajes, iconos), `aria-live="polite"` en mensajes, foco visible con contorno lima, botones con `type`, contraste AA en todos los textos.
+- **Movimiento:** transiciones cortas (150 ms), animación de pulso en indicador de arte, respeto por `prefers-reduced-motion`.
 
 ## 7. Decisiones justificadas (y alternativa descartada)
 

@@ -36,3 +36,19 @@ Spec: [`spec.md`](spec.md) (aprobada) · Plan: [`plan.md`](plan.md) (aprobado) �
 - [x] **T10. README, revisión final contra la spec y publicación en GitHub Pages.** Criterios de finalización y entrega
   - Hecho cuando: `README.md` explica cómo ejecutar en local, ejecutar `node --test`, estructura del proyecto, alcance y trabajo futuro (cuentas, otros cursos/lenguajes, ejecución de código, ranking, modo oscuro/estilos, sincronización, racha); `node --test` en verde; recorrido manual de CA-1 a CA-10 documentado (al menos una prueba con qué se probó, esperado y obtenido); repositorio público en GitHub y URL de GitHub Pages accesible desde otro navegador/dispositivo.
   - Evidencia: `README.md`, `.nojekyll`, recorrido CA-1 a CA-10 y verificación de publicación en `docs/pruebas.md`; spec marcada como implementada. Repositorio público: <https://github.com/gaboardo/maxcode> · Sitio: <https://gaboardo.github.io/maxcode/> (`node --test`: 39/39).
+
+---
+
+### Fase 4 — Rediseño visual Arcade (aprobada el 17/12/2026)
+
+- [ ] **T11. Rediseño visual a estilo Arcade (CSS + fuentes locales).** RNF-1, RNF-6, RNF-8, Spec § "Estilo visual: Arcade"
+  - Hecho cuando: `styles.css` reemplazado por la paleta Arcade (`--bg:#0a0f24`, `--ink:#f5f1e6`, `--accent:#c6ff4a`, `--muted:#9aa6cf`, `--surface:#141d3f`, `--line:#2b3a72`, `--error:#ff7a59`), tipografía Press Start 2P (acento pixel), Space Grotesk (display/body) y JetBrains Mono (datos) autoalojadas en `fuentes/` (WOFF2, OFL), sin CDN; estructura visual: barra superior, hero a dos columnas con arte, grid de lecciones, tarjetas con bordes 2px, sombras duras 4px/4px `#050814`, botones Press Start 2P, barra de progreso estilo "nivel" con gradiente escalonado; vistas de inicio y lección implementadas según plan §6; responsive a 320px sin scroll horizontal; consola limpia.
+  - Sub-tareas sugeridas:
+    1. Descargar y colocar fuentes WOFF2 en `fuentes/` + `fuentes.css` con `@font-face`.
+    2. Reescribir `styles.css` completo con variables Arcade, componentes y container queries.
+    3. Actualizar `index.html` para cargar `fuentes.css` y añadir favicon Arcade.
+    4. Verificar en navegador: inicio, lección, responsive 320/390px, foco, contraste, consola.
+    5. Ejecutar `node --test` (39/39 en verde) y confirmar que la lógica no se tocó.
+
+- [ ] **T12. Actualizar README, docs/pruebas.md y volver a publicar en GitHub Pages.** Entrega
+  - Hecho cuando: `README.md` actualiza la descripción visual (Arcade), capturas y notas; `docs/pruebas.md` añade evidencia del rediseño (CA-1 a CA-10 re-verificadas + responsive); commit y push a `main`; GitHub Pages actualizado; `node --test` 39/39; URL accesible.
