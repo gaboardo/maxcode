@@ -3,23 +3,23 @@
 Spec: [`spec.md`](spec.md) (aprobada) · Plan: [`plan.md`](plan.md) (aprobado)
 Constitución: [`docs/constitution.md`](../../docs/constitution.md) (principio 7 enmendado)
 
-> Estado: **T17–T24 pendientes** (plan, tareas y textos aprobados el 18/12/2026). Regla: una tarea cada vez. En lógica y contenido: primero tests en rojo, después el código, `node --test` en verde, marcar la tarea y parar. En interfaz: construir, verificar en navegador, reportar y parar. La publicación (push) queda en pausa hasta autorización del autor.
+> Estado: **T17–T20 completadas; T21–T24 pendientes** (plan, tareas y textos aprobados el 18/12/2026). Regla: una tarea cada vez. En lógica y contenido: primero tests en rojo, después el código, `node --test` en verde, marcar la tarea y parar. En interfaz: construir, verificar en navegador, reportar y parar. La publicación (push) queda en pausa hasta autorización del autor.
 
-- [ ] **T17. Intérprete Python propio (`js/python.js`) y pruebas.** RF-18–RF-21, CA-22
+- [x] **T17. Intérprete Python propio (`js/python.js`) y pruebas.** RF-18–RF-21, CA-22
   - Hecho cuando: `MaxcodePython.ejecutar(codigo, opciones)` es un módulo puro (sin DOM ni red) con el subconjunto aprobado: literales, operadores y precedencia, textos y listas (`append`, índices, `len`), variables, `if/elif/else`, `for`/`range`, `def`/`return`/`pass`, comentarios y `print`/`len`/`int`/`str`/`input`/`range`; errores en español del catálogo de la sección 5.3 del plan; límites de pasos y de salida; sin `eval` ni `new Function`; `tests/python.test.js` escrito antes del código y `node --test` en verde.
-  - Notas: (pendiente de implementación).
+  - Notas: `js/python.js` (IIFE puro, `MaxcodePython.ejecutar(codigo, opciones)` → `{ ok, salida, error }`, límites por defecto 20 000 pasos / 10 000 caracteres, sin `eval` ni `new Function`) y `tests/python.test.js` (15 pruebas: expresiones y precedencia, textos, listas e índices, variables, control, funciones, integrados, catálogo de errores, límites, aislamiento). `node --test` → 68/68.
 
-- [ ] **T18. Metadatos técnicos en `contenido.json` y validación de las 30 ejecuciones.** RF-22, RF-23, CA-22
+- [x] **T18. Metadatos técnicos en `contenido.json` y validación de las 30 ejecuciones.** RF-22, RF-23, CA-22
   - Hecho cuando: los cursos declaran `archivoEditor` y `lenguaje` (`python` → `script.py`/`python`; `logica` → `respuesta.txt`/`texto`); los 30 ejercicios de Python tienen `ejecucion` con `plantilla` (con `{{codigo}}`), `entrada` opcional y `salida` exacta según la tabla del plan; los textos aprobados no cambian; `tests/contenido.test.js` valida los metadatos separándolos de la comparación exacta de contenido; `tests/python.test.js` valida que la respuesta correcta de cada ejercicio produce exactamente su `salida`; `node --test` en verde.
-  - Notas: (pendiente de implementación).
+  - Notas: `contenido.json` con `archivoEditor`/`lenguaje` en ambos cursos y `ejecucion` en los 30 ejercicios de Python (3 con `entrada`: `py-input/5.1`–`5.3`); `tests/contenido.test.js` separa textos aprobados de metadatos y valida el formato; `tests/python.test.js` añade la prueba de integración de las 30 salidas exactas con `ok === true`. `node --test` → 71/71.
 
-- [ ] **T19. Transformaciones y resaltado del editor (`js/editor.js`).** RF-13–RF-16, CA-20, CA-21
+- [x] **T19. Transformaciones y resaltado del editor (`js/editor.js`).** RF-13–RF-16, CA-20, CA-21
   - Hecho cuando: `MaxcodeEditor` expone `indentar`, `desindentar`, `nuevaLinea`, `alternarComentario`, `moverLineas`, `autoCerrar` y `tokenizarPython` con el comportamiento del plan; `tests/editor.test.js` escrito antes del código cubre selecciones, cursor, extremos, comentarios, auto-cierre y todos los tipos de token (concatenación exacta incluida); `node --test` en verde.
-  - Notas: (pendiente de implementación).
+  - Notas: `js/editor.js` (IIFE puro con las seis transformaciones y el tokenizador Python: `palabraClave`, `funcion`, `cadena`, `numero`, `comentario`, `operador`, `texto`; sin DOM) y `tests/editor.test.js` (8 pruebas). `node --test` → 79/79.
 
-- [ ] **T20. Lógica pura de navegación y ejercicio inicial (`js/logica.js`).** RF-4, RF-5, RF-9, CA-18, CA-19
+- [x] **T20. Lógica pura de navegación y ejercicio inicial (`js/logica.js`).** RF-4, RF-5, RF-9, CA-18, CA-19
   - Hecho cuando: `buscarPrimeraLeccionPendiente(cursos, resueltos)` e `indiceEjercicioInicial(curso, leccion, resueltos)` están implementadas y exportadas, con pruebas de primer pendiente entre cursos, curso completo, todos completos (primera lección/ejercicio), datos inválidos o vacíos y lección sin ejercicios; pruebas antes del código y `node --test` en verde.
-  - Notas: (pendiente de implementación).
+  - Notas: `buscarPrimeraLeccionPendiente` e `indiceEjercicioInicial` en `js/logica.js` (exportadas en `MaxcodeLogica`) con 3 pruebas nuevas en `tests/logica.test.js` (primer pendiente entre cursos, un solo curso/datos inválidos, primer ejercicio pendiente o 0). `node --test` → 82/82.
 
 - [ ] **T21. Cáscara, barra lateral/drawer e inicio compacto.** RF-1–RF-5, RF-23, CA-17, CA-18
   - Hecho cuando: `index.html` incluye la sidebar (`#barra-lateral`), el telón, la cabecera móvil con botón «Cursos» (`aria-controls`, `aria-expanded`), el `<dialog>` de atajos y la carga de `js/python.js` y `js/editor.js`; `styles.css` tiene sidebar fija ≥ 960 px, drawer < 960 px y tarjetas resumen; `js/app.js` pinta la sidebar con nombre, % y estados, marca la lección actual con `aria-current`, gestiona el drawer (Escape, telón, enlace, foco, `inert`, scroll bloqueado, paso a escritorio) y un inicio compacto con tarjetas «Continuar» y botón principal al primer pendiente; `tests/interfaz.test.js` actualizado a los nuevos contratos; verificado en navegador en escritorio y 320/375 px; `node --test` en verde.

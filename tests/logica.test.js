@@ -20,6 +20,8 @@ const {
   calcularLeccionCompletada,
   calcularProgresoCurso,
   calcularProgresoGlobal,
+  buscarPrimeraLeccionPendiente,
+  indiceEjercicioInicial,
   buscarLeccionPorId,
   parsearHash,
 } = logica;
@@ -505,4 +507,79 @@ test('parsearHash reconoce la ruta de lección y trata todo lo demás como inici
   for (const hash of inicios) {
     assert.deepEqual(parsearHash(hash), { vista: 'inicio' }, 'Debe ser inicio: ' + JSON.stringify(hash));
   }
+});
+
+test('buscarPrimeraLeccionPendiente devuelve la primera lección sin completar entre los cursos', () => {
+  const primera = buscarPrimeraLeccionPendiente(contenido.cursos, []);
+  assert.equal(primera.curso.id, 'logica');
+  assert.equal(primera.leccion.id, 'algoritmos');
+
+  const logica = contenido.cursos[0];
+  const python = contenido.cursos[1];
+  const primeraLogicaResuelta = clavesDeLeccion('logica', logica.lecciones[0]);
+  const segunda = buscarPrimeraLeccionPendiente(contenido.cursos, primeraLogicaResuelta);
+  assert.equal(segunda.curso.id, 'logica');
+  assert.equal(segunda.leccion.id, 'variables');
+
+  let resueltos = [];
+  for (const leccion of logica.lecciones) resueltos = resueltos.concat(clavesDeLeccion('logica', leccion));
+  resueltos = resueltos.concat(clavesDeLeccion('python', python.lecciones[0]));
+  const enPython = buscarPrimeraLeccionPendiente(contenido.cursos, resueltos);
+  assert.equal(enPython.curso.id, 'python');
+  assert.equal(enPython.leccion.id, 'py-variables');
+
+  for (const leccion of python.lecciones) resueltos = resueltos.concat(clavesDeLeccion('python', leccion));
+  const todoCompleto = buscarPrimeraLeccionPendiente(contenido.cursos, resueltos);
+  assert.deepEqual(todoCompleto, { curso: logica, leccion: logica.lecciones[0] });
+});
+
+test('buscarPrimeraLeccionPendiente funciona con un solo curso y datos inválidos', () => {
+  const python = contenido.cursos[1];
+  const inicioPython = buscarPrimeraLeccionPendiente([python], []);
+  assert.equal(inicioPython.curso, python);
+  assert.equal(inicioPython.leccion, python.lecciones[0]);
+
+  const primeraResuelta = clavesDeLeccion('python', python.lecciones[0]);
+  assert.equal(buscarPrimeraLeccionPendiente([python], primeraResuelta).leccion.id, 'py-variables');
+
+  let resueltos = [];
+  for (const leccion of python.lecciones) resueltos = resueltos.concat(clavesDeLeccion('python', leccion));
+  assert.equal(buscarPrimeraLeccionPendiente([python], resueltos).leccion.id, 'py-print');
+
+  assert.equal(buscarPrimeraLeccionPendiente(null, []), null);
+  assert.equal(buscarPrimeraLeccionPendiente(undefined, []), null);
+  assert.equal(buscarPrimeraLeccionPendiente([], []), null);
+  assert.equal(buscarPrimeraLeccionPendiente({}, []), null);
+  assert.equal(buscarPrimeraLeccionPendiente([{ id: 'x', lecciones: [] }, null, { id: 'y' }], []), null);
+  assert.equal(buscarPrimeraLeccionPendiente([null, { id: 'x', lecciones: [{ id: 'l' }] }], []).leccion.id, 'l');
+  assert.equal(buscarPrimeraLeccionPendiente(contenido.cursos, null).leccion.id, 'algoritmos');
+});
+
+test('indiceEjercicioInicial devuelve el primer ejercicio pendiente o 0 si están todos resueltos', () => {
+  const python = contenido.cursos[1];
+  const leccion = python.lecciones[0];
+
+  assert.equal(indiceEjercicioInicial(python, leccion, []), 0);
+  assert.equal(indiceEjercicioInicial(python, leccion, ['python/py-print/1.1']), 1);
+  assert.equal(indiceEjercicioInicial(python, leccion, ['python/py-print/1.1', 'python/py-print/1.2']), 2);
+  assert.equal(indiceEjercicioInicial(python, leccion, ['python/py-print/1.2']), 0);
+  assert.equal(
+    indiceEjercicioInicial(python, leccion, ['python/py-print/1.1', 'python/py-print/1.2', 'python/py-print/1.3']),
+    0
+  );
+
+  const cursoSintetico = { id: 'demo' };
+  const leccionSintetica = { id: 'basica', ejercicios: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }] };
+  assert.equal(indiceEjercicioInicial(cursoSintetico, leccionSintetica, ['demo/basica/a', 'demo/basica/b']), 2);
+  assert.equal(indiceEjercicioInicial(cursoSintetico, leccionSintetica, ['demo/basica/a', 'demo/basica/c']), 1);
+
+  assert.equal(indiceEjercicioInicial(null, leccion, []), 0);
+  assert.equal(indiceEjercicioInicial({}, leccion, []), 0);
+  assert.equal(indiceEjercicioInicial({ id: '' }, leccion, []), 0);
+  assert.equal(indiceEjercicioInicial(cursoSintetico, null, []), 0);
+  assert.equal(indiceEjercicioInicial(cursoSintetico, { id: 'x' }, []), 0);
+  assert.equal(indiceEjercicioInicial(cursoSintetico, { id: 'x', ejercicios: [] }, []), 0);
+  assert.equal(indiceEjercicioInicial(cursoSintetico, { id: '', ejercicios: [{ id: 'a' }] }, []), 0);
+  assert.equal(indiceEjercicioInicial(cursoSintetico, leccionSintetica, null), 0);
+  assert.equal(indiceEjercicioInicial(cursoSintetico, { id: 'x', ejercicios: [null] }, []), 0);
 });

@@ -216,6 +216,57 @@
     return { totalLecciones: totalLecciones, completadas: completadas, porcentaje: porcentaje };
   }
 
+  function buscarPrimeraLeccionPendiente(cursos, resueltos) {
+    if (!Array.isArray(cursos)) {
+      return null;
+    }
+    var lista = Array.isArray(resueltos) ? resueltos : [];
+    var primera = null;
+    for (var i = 0; i < cursos.length; i++) {
+      var curso = cursos[i];
+      if (!curso || !Array.isArray(curso.lecciones)) {
+        continue;
+      }
+      for (var j = 0; j < curso.lecciones.length; j++) {
+        var leccion = curso.lecciones[j];
+        if (!leccion) {
+          continue;
+        }
+        if (!primera) {
+          primera = { curso: curso, leccion: leccion };
+        }
+        if (!calcularLeccionCompletada(curso.id, leccion, lista)) {
+          return { curso: curso, leccion: leccion };
+        }
+      }
+    }
+    return primera;
+  }
+
+  function indiceEjercicioInicial(curso, leccion, resueltos) {
+    if (!curso || typeof curso.id !== 'string' || curso.id === '') {
+      return 0;
+    }
+    if (!leccion || typeof leccion.id !== 'string' || leccion.id === '') {
+      return 0;
+    }
+    if (!Array.isArray(leccion.ejercicios) || leccion.ejercicios.length === 0) {
+      return 0;
+    }
+    var lista = Array.isArray(resueltos) ? resueltos : [];
+    for (var i = 0; i < leccion.ejercicios.length; i++) {
+      var ejercicio = leccion.ejercicios[i];
+      if (!ejercicio) {
+        return 0;
+      }
+      var clave = claveEjercicio(curso.id, leccion.id, ejercicio.id);
+      if (!estaResuelto(clave, lista)) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
   function buscarLeccionPorId(cursos, leccionId) {
     if (!Array.isArray(cursos) || typeof leccionId !== 'string' || leccionId === '') {
       return null;
@@ -270,6 +321,8 @@
     calcularLeccionCompletada: calcularLeccionCompletada,
     calcularProgresoCurso: calcularProgresoCurso,
     calcularProgresoGlobal: calcularProgresoGlobal,
+    buscarPrimeraLeccionPendiente: buscarPrimeraLeccionPendiente,
+    indiceEjercicioInicial: indiceEjercicioInicial,
     buscarLeccionPorId: buscarLeccionPorId,
     parsearHash: parsearHash,
   };

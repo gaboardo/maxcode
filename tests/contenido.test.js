@@ -184,7 +184,10 @@ test('los textos, respuestas, reglas y pistas de lógica coinciden exactamente c
   assert.equal(lecciones.reduce((total, l) => total + l.ejercicios.length, 0), 24);
 
   const datos = leerContenidoJson();
-  assert.deepEqual(datos.cursos[0], {
+  const { archivoEditor, lenguaje, ...cursoLogica } = datos.cursos[0];
+  assert.equal(archivoEditor, 'respuesta.txt');
+  assert.equal(lenguaje, 'texto');
+  assert.deepEqual(cursoLogica, {
     id: 'logica',
     nombre: 'Lógica de programación',
     lecciones,
@@ -198,11 +201,72 @@ test('los textos, respuestas y pistas de Python coinciden exactamente con conten
   assert.equal(lecciones.reduce((total, l) => total + l.ejercicios.length, 0), 30);
 
   const datos = leerContenidoJson();
-  assert.deepEqual(datos.cursos[1], {
+  const { archivoEditor, lenguaje, ...cursoPython } = datos.cursos[1];
+  assert.equal(archivoEditor, 'script.py');
+  assert.equal(lenguaje, 'python');
+  const leccionesSinEjecucion = cursoPython.lecciones.map((leccion) => ({
+    ...leccion,
+    ejercicios: leccion.ejercicios.map(({ ejecucion, ...ejercicio }) => ejercicio),
+  }));
+  assert.deepEqual({ ...cursoPython, lecciones: leccionesSinEjecucion }, {
     id: 'python',
     nombre: 'Python básico',
     lecciones,
   });
+});
+
+test('los metadatos técnicos de ambos cursos son los aprobados', () => {
+  const datos = leerContenidoJson();
+  const logica = datos.cursos.find((curso) => curso.id === 'logica');
+  const python = datos.cursos.find((curso) => curso.id === 'python');
+
+  assert.deepEqual(
+    { archivoEditor: logica.archivoEditor, lenguaje: logica.lenguaje },
+    { archivoEditor: 'respuesta.txt', lenguaje: 'texto' }
+  );
+  assert.deepEqual(
+    { archivoEditor: python.archivoEditor, lenguaje: python.lenguaje },
+    { archivoEditor: 'script.py', lenguaje: 'python' }
+  );
+
+  for (const leccion of logica.lecciones) {
+    for (const ejercicio of leccion.ejercicios) {
+      assert.equal(ejercicio.ejecucion, undefined, 'Lógica no debe llevar ejecucion en ' + leccion.id + '/' + ejercicio.id);
+    }
+  }
+});
+
+test('los 30 ejercicios de Python tienen ejecucion con plantilla, entrada opcional y salida', () => {
+  const datos = leerContenidoJson();
+  const python = datos.cursos.find((curso) => curso.id === 'python');
+  let total = 0;
+  let conEntrada = 0;
+
+  for (const leccion of python.lecciones) {
+    for (const ejercicio of leccion.ejercicios) {
+      const clave = leccion.id + '/' + ejercicio.id;
+      const ejecucion = ejercicio.ejecucion;
+      assert.ok(ejecucion && typeof ejecucion === 'object', 'Falta ejecucion en ' + clave);
+      assert.ok(typeof ejecucion.plantilla === 'string', 'La plantilla de ' + clave + ' debe ser texto');
+      assert.ok(ejecucion.plantilla.includes('{{codigo}}'), 'La plantilla de ' + clave + ' debe incluir {{codigo}}');
+      assert.ok(typeof ejecucion.salida === 'string', 'La salida de ' + clave + ' debe ser texto');
+      for (const campo of Object.keys(ejecucion)) {
+        assert.ok(['plantilla', 'entrada', 'salida'].includes(campo), 'Campo de ejecucion no aprobado en ' + clave + ': ' + campo);
+      }
+      if (ejecucion.entrada !== undefined) {
+        assert.ok(Array.isArray(ejecucion.entrada), 'La entrada de ' + clave + ' debe ser una lista');
+        assert.ok(ejecucion.entrada.length > 0, 'La entrada de ' + clave + ' no debe estar vacía si se declara');
+        for (const valor of ejecucion.entrada) {
+          assert.equal(typeof valor, 'string', 'Cada entrada de ' + clave + ' debe ser texto');
+        }
+        conEntrada++;
+      }
+      total++;
+    }
+  }
+
+  assert.equal(total, 30);
+  assert.equal(conEntrada, 3);
 });
 
 test('el curso de Python usa la regla codigo, descripción por lección e ids py- únicos', () => {

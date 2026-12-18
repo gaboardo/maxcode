@@ -9,6 +9,8 @@
     {
       "id": "logica",
       "nombre": "Lógica de programación",
+      "archivoEditor": "respuesta.txt",
+      "lenguaje": "texto",
       "lecciones": [
         {
           "id": "algoritmos",
@@ -247,6 +249,8 @@
     {
       "id": "python",
       "nombre": "Python básico",
+      "archivoEditor": "script.py",
+      "lenguaje": "python",
       "lecciones": [
         {
           "id": "py-print",
@@ -260,21 +264,33 @@
               "enunciado": "¿Cuál de estas líneas muestra `Hola` en pantalla? Escríbela tal cual: A) `print(\"Hola\")` B) `print(Hola)` C) `Print(\"Hola\")`",
               "respuestaCorrecta": "print(\"Hola\")",
               "comparacion": "codigo",
-              "pista": "La opción B no tiene comillas y la C usa mayúscula en print; en Python eso es un error."
+              "pista": "La opción B no tiene comillas y la C usa mayúscula en print; en Python eso es un error.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}",
+                "salida": "Hola\n"
+              }
             },
             {
               "id": "1.2",
               "enunciado": "La línea `print(\"Adiós\")` muestra Adiós. Escribe la misma línea pero para mostrar `Python`.",
               "respuestaCorrecta": "print(\"Python\")",
               "comparacion": "codigo",
-              "pista": "Cambia solo el texto entre comillas: `print(\"Python\")`."
+              "pista": "Cambia solo el texto entre comillas: `print(\"Python\")`.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}",
+                "salida": "Python\n"
+              }
             },
             {
               "id": "1.3",
               "enunciado": "Escribe desde cero la línea que muestra el mensaje `Hola Mundo` en pantalla.",
               "respuestaCorrecta": "print(\"Hola Mundo\")",
               "comparacion": "codigo",
-              "pista": "Empieza con `print(`, luego el texto entre comillas dobles, y cierra el paréntesis."
+              "pista": "Empieza con `print(`, luego el texto entre comillas dobles, y cierra el paréntesis.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}",
+                "salida": "Hola Mundo\n"
+              }
             }
           ]
         },
@@ -290,21 +306,33 @@
               "enunciado": "¿Qué línea guarda el número 7 en la variable `puntaje`? Escríbela tal cual: A) `puntaje == 7` B) `puntaje = 7` C) `7 = puntaje`",
               "respuestaCorrecta": "puntaje = 7",
               "comparacion": "codigo",
-              "pista": "Para guardar se usa un solo `=`, y el nombre de la variable va primero."
+              "pista": "Para guardar se usa un solo `=`, y el nombre de la variable va primero.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}\nprint(puntaje)",
+                "salida": "7\n"
+              }
             },
             {
               "id": "2.2",
               "enunciado": "Ya tienes `nivel = 3`. Escribe la línea que guarda 10 en `nivel`.",
               "respuestaCorrecta": "nivel = 10",
               "comparacion": "codigo",
-              "pista": "Es una reasignación: el mismo nombre, otro valor: `nivel = 10`."
+              "pista": "Es una reasignación: el mismo nombre, otro valor: `nivel = 10`.",
+              "ejecucion": {
+                "plantilla": "nivel = 3\n{{codigo}}\nprint(nivel)",
+                "salida": "10\n"
+              }
             },
             {
               "id": "2.3",
               "enunciado": "Guarda el nombre Ana en la variable `jugador` como texto (con comillas dobles).",
               "respuestaCorrecta": "jugador = \"Ana\"",
               "comparacion": "codigo",
-              "pista": "El texto va entre comillas dobles: `jugador = \"Ana\"`."
+              "pista": "El texto va entre comillas dobles: `jugador = \"Ana\"`.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}\nprint(jugador)",
+                "salida": "Ana\n"
+              }
             }
           ]
         },
@@ -320,21 +348,33 @@
               "enunciado": "¿Qué línea muestra el resto de dividir 10 entre 3? Escríbela tal cual: A) `print(10 / 3)` B) `print(10 % 3)` C) `print(10 // 3)`",
               "respuestaCorrecta": "print(10 % 3)",
               "comparacion": "codigo",
-              "pista": "El resto se calcula con el signo `%`; la división entera es `//` y la normal es `/`."
+              "pista": "El resto se calcula con el signo `%`; la división entera es `//` y la normal es `/`.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}",
+                "salida": "1\n"
+              }
             },
             {
               "id": "3.2",
               "enunciado": "El código `print(2 * 3)` muestra 6. Escríbelo para mostrar el resultado de multiplicar por 4 la suma de 2 + 3 (usa paréntesis).",
               "respuestaCorrecta": "print((2 + 3) * 4)",
               "comparacion": "codigo",
-              "pista": "Primero la suma entre paréntesis: `(2 + 3)`, y después `* 4`."
+              "pista": "Primero la suma entre paréntesis: `(2 + 3)`, y después `* 4`.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}",
+                "salida": "20\n"
+              }
             },
             {
               "id": "3.3",
               "enunciado": "Escribe la línea que muestra el resultado de dividir 100 entre 4 con división entera.",
               "respuestaCorrecta": "print(100 // 4)",
               "comparacion": "codigo",
-              "pista": "La división entera usa doble barra: `100 // 4` dentro de `print()`."
+              "pista": "La división entera usa doble barra: `100 // 4` dentro de `print()`.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}",
+                "salida": "25\n"
+              }
             }
           ]
         },
@@ -350,21 +390,33 @@
               "enunciado": "¿Qué línea muestra `Python2026`? Escríbela tal cual: A) `print(\"Python\" + 2026)` B) `print(\"Python\" + \"2026\")` C) `print(Python2026)`",
               "respuestaCorrecta": "print(\"Python\" + \"2026\")",
               "comparacion": "codigo",
-              "pista": "Para unir dos strings, ambos deben ir entre comillas."
+              "pista": "Para unir dos strings, ambos deben ir entre comillas.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}",
+                "salida": "Python2026\n"
+              }
             },
             {
               "id": "4.2",
               "enunciado": "Escribe la línea que muestra `Hola` repetido 3 veces seguidas (usa el asterisco).",
               "respuestaCorrecta": "print(\"Hola\" * 3)",
               "comparacion": "codigo",
-              "pista": "Repetir un texto usa `*` con la cantidad después del string: `\"Hola\" * 3`."
+              "pista": "Repetir un texto usa `*` con la cantidad después del string: `\"Hola\" * 3`.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}",
+                "salida": "HolaHolaHola\n"
+              }
             },
             {
               "id": "4.3",
               "enunciado": "Escribe la línea que muestra la cantidad de letras de la variable `nombre` usando `len`.",
               "respuestaCorrecta": "print(len(nombre))",
               "comparacion": "codigo",
-              "pista": "La función `len()` va dentro de `print()`: `print(len(nombre))`."
+              "pista": "La función `len()` va dentro de `print()`: `print(len(nombre))`.",
+              "ejecucion": {
+                "plantilla": "nombre = \"Valentina\"\n{{codigo}}",
+                "salida": "9\n"
+              }
             }
           ]
         },
@@ -380,21 +432,42 @@
               "enunciado": "¿Qué línea guarda lo que el usuario escriba en la variable `ciudad`? Escríbela tal cual: A) `ciudad = input()` B) `ciudad = input` C) `input = ciudad()`",
               "respuestaCorrecta": "ciudad = input()",
               "comparacion": "codigo",
-              "pista": "`input` es una función: necesita paréntesis, y el resultado se guarda con `=`."
+              "pista": "`input` es una función: necesita paréntesis, y el resultado se guarda con `=`.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}\nprint(ciudad)",
+                "entrada": [
+                  "Madrid"
+                ],
+                "salida": "Madrid\n"
+              }
             },
             {
               "id": "5.2",
               "enunciado": "La línea `apellidos = input()` guarda texto. Escríbela para guardar un número entero en la variable `anios` (usa `int`).",
               "respuestaCorrecta": "anios = int(input())",
               "comparacion": "codigo",
-              "pista": "Envuelve `input()` con `int(...)`: `int(input())`."
+              "pista": "Envuelve `input()` con `int(...)`: `int(input())`.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}\nprint(anios + 1)",
+                "entrada": [
+                  "20"
+                ],
+                "salida": "21\n"
+              }
             },
             {
               "id": "5.3",
               "enunciado": "Escribe la línea que hace la pregunta `¿Cómo te llamas? ` (con espacio final) y guarda la respuesta en la variable `nombre`.",
               "respuestaCorrecta": "nombre = input(\"¿Cómo te llamas? \")",
               "comparacion": "codigo",
-              "pista": "La pregunta completa va entre comillas dobles dentro de `input()`, con su espacio final antes de la comilla de cierre."
+              "pista": "La pregunta completa va entre comillas dobles dentro de `input()`, con su espacio final antes de la comilla de cierre.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}\nprint(nombre)",
+                "entrada": [
+                  "Lucía"
+                ],
+                "salida": "¿Cómo te llamas? Lucía\n"
+              }
             }
           ]
         },
@@ -410,21 +483,33 @@
               "enunciado": "Completa la línea de control que verifica si `edad` es mayor o igual que 18: `if edad ___ 18:` (escribe la línea completa).",
               "respuestaCorrecta": "if edad >= 18:",
               "comparacion": "codigo",
-              "pista": "«Mayor o igual» se escribe `>=`, y la línea termina en dos puntos."
+              "pista": "«Mayor o igual» se escribe `>=`, y la línea termina en dos puntos.",
+              "ejecucion": {
+                "plantilla": "edad = 20\n{{codigo}}\n    print(\"Puedes entrar\")",
+                "salida": "Puedes entrar\n"
+              }
             },
             {
               "id": "6.2",
               "enunciado": "El código `if nota > 11:` deja fuera al que sacó exactamente 11. Escríbela con el operador correcto para incluir el 11.",
               "respuestaCorrecta": "if nota >= 11:",
               "comparacion": "codigo",
-              "pista": "«11 o más» se escribe `>=`, no `>`."
+              "pista": "«11 o más» se escribe `>=`, no `>`.",
+              "ejecucion": {
+                "plantilla": "nota = 11\n{{codigo}}\n    print(\"Aprobado\")",
+                "salida": "Aprobado\n"
+              }
             },
             {
               "id": "6.3",
               "enunciado": "Escribe la línea de control que se cumple cuando `puntos` es menor que 10.",
               "respuestaCorrecta": "if puntos < 10:",
               "comparacion": "codigo",
-              "pista": "Empieza con `if`, la condición `puntos < 10` y cierra con dos puntos."
+              "pista": "Empieza con `if`, la condición `puntos < 10` y cierra con dos puntos.",
+              "ejecucion": {
+                "plantilla": "puntos = 7\n{{codigo}}\n    print(\"Pocos puntos\")",
+                "salida": "Pocos puntos\n"
+              }
             }
           ]
         },
@@ -440,21 +525,33 @@
               "enunciado": "Escribe la línea de control que comprueba si la variable `clave` es igual al texto `123` (con comillas dobles).",
               "respuestaCorrecta": "if clave == \"123\":",
               "comparacion": "codigo",
-              "pista": "Para comparar usa el doble signo `==` y el texto entre comillas: `clave == \"123\"`."
+              "pista": "Para comparar usa el doble signo `==` y el texto entre comillas: `clave == \"123\"`.",
+              "ejecucion": {
+                "plantilla": "clave = \"123\"\n{{codigo}}\n    print(\"Acceso permitido\")",
+                "salida": "Acceso permitido\n"
+              }
             },
             {
               "id": "7.2",
               "enunciado": "El código `if nombre != \"Ana\":` deja pasar a todos menos a Ana. Escribe la línea que deja pasar solo a Ana.",
               "respuestaCorrecta": "if nombre == \"Ana\":",
               "comparacion": "codigo",
-              "pista": "Cambia `!=` (distinto) por `==` (igual)."
+              "pista": "Cambia `!=` (distinto) por `==` (igual).",
+              "ejecucion": {
+                "plantilla": "nombre = \"Ana\"\n{{codigo}}\n    print(\"Hola, Ana\")",
+                "salida": "Hola, Ana\n"
+              }
             },
             {
               "id": "7.3",
               "enunciado": "Escribe la línea de control que se cumple cuando `nota` es 11 o más y la variable `asistio` es verdadera (usa `and`, sin comparar `asistio`).",
               "respuestaCorrecta": "if nota >= 11 and asistio:",
               "comparacion": "codigo",
-              "pista": "Une las dos condiciones con `and`; la variable verdadera se pone tal cual, sin `==`."
+              "pista": "Une las dos condiciones con `and`; la variable verdadera se pone tal cual, sin `==`.",
+              "ejecucion": {
+                "plantilla": "nota = 12\nasistio = True\n{{codigo}}\n    print(\"Cumple\")",
+                "salida": "Cumple\n"
+              }
             }
           ]
         },
@@ -470,21 +567,33 @@
               "enunciado": "Completa la línea que repite un bloque 4 veces: `for i in ______:` (escribe la línea completa).",
               "respuestaCorrecta": "for i in range(4):",
               "comparacion": "codigo",
-              "pista": "Dentro de `range()` va la cantidad de repeticiones: `range(4)`."
+              "pista": "Dentro de `range()` va la cantidad de repeticiones: `range(4)`.",
+              "ejecucion": {
+                "plantilla": "total = 0\n{{codigo}}\n    total = total + 1\nprint(total)",
+                "salida": "4\n"
+              }
             },
             {
               "id": "8.2",
               "enunciado": "El bucle `for i in range(3):` se repite 3 veces. Escribe la línea para que se repita 10 veces.",
               "respuestaCorrecta": "for i in range(10):",
               "comparacion": "codigo",
-              "pista": "Cambia el número dentro de `range`: `range(10)`."
+              "pista": "Cambia el número dentro de `range`: `range(10)`.",
+              "ejecucion": {
+                "plantilla": "total = 0\n{{codigo}}\n    total = total + 1\nprint(total)",
+                "salida": "10\n"
+              }
             },
             {
               "id": "8.3",
               "enunciado": "Escribe la línea que repite un bloque 25 veces.",
               "respuestaCorrecta": "for i in range(25):",
               "comparacion": "codigo",
-              "pista": "La estructura es `for i in range(cantidad):` con la cantidad entre paréntesis."
+              "pista": "La estructura es `for i in range(cantidad):` con la cantidad entre paréntesis.",
+              "ejecucion": {
+                "plantilla": "total = 0\n{{codigo}}\n    total = total + 1\nprint(total)",
+                "salida": "25\n"
+              }
             }
           ]
         },
@@ -500,21 +609,33 @@
               "enunciado": "¿Qué línea crea una lista vacía llamada `colores`? Escríbela tal cual: A) `colores = []` B) `colores = ()` C) `colores = \"\"`",
               "respuestaCorrecta": "colores = []",
               "comparacion": "codigo",
-              "pista": "Una lista vacía son solo corchetes, sin nada dentro."
+              "pista": "Una lista vacía son solo corchetes, sin nada dentro.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}\nprint(len(colores))",
+                "salida": "0\n"
+              }
             },
             {
               "id": "9.2",
               "enunciado": "La lista `numeros = [1, 2, 3]`. Escribe la línea que agrega el 4 al final de la lista.",
               "respuestaCorrecta": "numeros.append(4)",
               "comparacion": "codigo",
-              "pista": "El método `append` va con punto después del nombre: `numeros.append(4)`."
+              "pista": "El método `append` va con punto después del nombre: `numeros.append(4)`.",
+              "ejecucion": {
+                "plantilla": "numeros = [1, 2, 3]\n{{codigo}}\nprint(numeros)",
+                "salida": "[1, 2, 3, 4]\n"
+              }
             },
             {
               "id": "9.3",
               "enunciado": "Escribe la línea que muestra cuántos elementos tiene la lista `dias` usando `len`.",
               "respuestaCorrecta": "print(len(dias))",
               "comparacion": "codigo",
-              "pista": "La lista va dentro de `len()` y todo dentro de `print()`."
+              "pista": "La lista va dentro de `len()` y todo dentro de `print()`.",
+              "ejecucion": {
+                "plantilla": "dias = [\"lunes\", \"martes\", \"miércoles\"]\n{{codigo}}",
+                "salida": "3\n"
+              }
             }
           ]
         },
@@ -530,21 +651,33 @@
               "enunciado": "¿Qué línea define la función `saludar` sin parámetros? Escríbela tal cual: A) `function saludar():` B) `def saludar():` C) `def saludar()`",
               "respuestaCorrecta": "def saludar():",
               "comparacion": "codigo",
-              "pista": "Python usa `def` (no `function`) y la línea termina en dos puntos."
+              "pista": "Python usa `def` (no `function`) y la línea termina en dos puntos.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}\n    print(\"Hola\")\nsaludar()",
+                "salida": "Hola\n"
+              }
             },
             {
               "id": "10.2",
               "enunciado": "Ya tienes `def triple(numero):`. Escribe su línea `return` para que devuelva el número multiplicado por 3.",
               "respuestaCorrecta": "return numero * 3",
               "comparacion": "codigo",
-              "pista": "El `return` va seguido de la operación: `numero * 3`."
+              "pista": "El `return` va seguido de la operación: `numero * 3`.",
+              "ejecucion": {
+                "plantilla": "def triple(numero):\n    {{codigo}}\nprint(triple(4))",
+                "salida": "12\n"
+              }
             },
             {
               "id": "10.3",
               "enunciado": "Escribe la línea que define la función `area` con los parámetros `base` y `altura`.",
               "respuestaCorrecta": "def area(base, altura):",
               "comparacion": "codigo",
-              "pista": "Los parámetros van entre paréntesis separados por coma, y la línea cierra con dos puntos."
+              "pista": "Los parámetros van entre paréntesis separados por coma, y la línea cierra con dos puntos.",
+              "ejecucion": {
+                "plantilla": "{{codigo}}\n    return base * altura\nprint(area(3, 4))",
+                "salida": "12\n"
+              }
             }
           ]
         }
