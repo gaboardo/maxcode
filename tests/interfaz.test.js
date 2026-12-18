@@ -17,9 +17,9 @@ test('el título de la página y el hero mencionan lógica de programación y Py
   assert.match(APP, /Tu ruta de aprendizaje/);
 });
 
-test('el service worker usa la caché maxcode-1.2.0', () => {
+test('el service worker usa la caché maxcode-1.3.0', () => {
   const SW = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
-  assert.match(SW, /var CACHE = 'maxcode-1\.2\.0'/);
+  assert.match(SW, /var CACHE = 'maxcode-1\.3\.0'/);
 });
 
 test('la cáscara incluye sidebar, telón, botón Cursos, diálogo de atajos y los scripts en orden', () => {

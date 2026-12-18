@@ -1,7 +1,7 @@
 # Registro de pruebas — Maxcode
 
 > Evidencia de las pruebas ejecutadas después de cada tarea (fechas: 17–18/12/2026).
-> Pruebas automáticas: `node --test` desde la raíz del proyecto. Pruebas funcionales: navegador con servidor estático local (`python -m http.server 4173 --bind 127.0.0.1`).
+> Pruebas automáticas: `node --test` desde la raíz del proyecto. Pruebas funcionales: navegador con servidor estático local (`python -m http.server 8765 --bind 127.0.0.1`).
 
 ## Pruebas automáticas (`node --test`)
 
@@ -110,4 +110,55 @@ Servidor estático local (`python -m http.server 8765 --bind 127.0.0.1`) sobre `
 | CA-14 | Strings distintos (comillas simples o contenido) rechazados (`print('Python')` y `print('Hola')` → error; tests T13). | **Cumple.** |
 | CA-15 | Progreso independiente y persistente: lógica 13 % (1 de 8) y Python 10 % (1 de 10) a la vez; se conserva tras recargar (T15). | **Cumple.** |
 | CA-16 | Caché `maxcode-1.2.0` y uso sin conexión verificados en local con el servidor detenido. La verificación tras publicar en GitHub Pages queda pendiente hasta autorizar el push. | **Parcial (local sí; publicación pendiente).** |
+
+## Curso tipo editor: barra lateral, lección IDE y terminal (spec 003, T17–T24)
+
+### Pruebas automáticas (`node --test`)
+
+| Tarea | Archivo | Qué verifica | Resultado |
+| --- | --- | --- | --- |
+| T17 | `tests/python.test.js` | Intérprete Python puro: expresiones y precedencia, textos, listas, variables, control, funciones integradas, catálogo de errores (13 mensajes exactos en español), límites de pasos/salida, aislamiento (sin `eval`/`new Function`/DOM/red). | 15 pruebas en verde (68/68 acumulado). |
+| T18 | `tests/contenido.test.js`, `tests/python.test.js` | Metadatos `archivoEditor`/`lenguaje` por curso; `ejecucion` en los 30 ejercicios de Python (`plantilla` con `{{codigo}}`, `entrada` opcional, `salida` texto); Lógica sin `ejecucion`; las 30 respuestas correctas producen exactamente su `salida` con `ok === true`. | 71/71 en verde. |
+| T19 | `tests/editor.test.js` | `indentar`, `desindentar`, `nuevaLinea`, `alternarComentario`, `moverLineas`, `autoCerrar`, `tokenizarPython`: selecciones, cursor, extremos, comentarios, auto-cierre, todos los tipos de token, concatenación exacta. | 79/79 en verde. |
+| T20 | `tests/logica.test.js` | `buscarPrimeraLeccionPendiente` y `indiceEjercicioInicial`: primer pendiente entre cursos, curso completo, todo completo, datos inválidos/vacíos, lección sin ejercicios. | 82/82 en verde. |
+| T21 | `tests/interfaz.test.js` | Regresión estática spec 003: sidebar `aria-label`, botón «Cursos» `aria-controls`/`aria-expanded`, drawer, `<dialog>` de atajos, inicio compacto, tarjetas, avance global, bloque `<pre>`. | 86/86 en verde. |
+| T22 | `tests/interfaz.test.js` | Lección tipo IDE: pestaña `script.py`/`respuesta.txt`, números de línea, línea activa, capa de resaltado `aria-hidden`, textarea accesible, Terminal `aria-live="polite"`, botones `▶ Ejecutar`/`Comprobar`/`Reiniciar`/`Atajos`/`Anterior`/`Siguiente`, uso de `MaxcodePython.ejecutar`/`MaxcodeEditor`, ausencia de `eval`/`new Function`. | 90? No, T22 = 86 y T23 +4 = 90. |
+| T23 | `tests/interfaz.test.js` | Atajos: `keydown` ignorando `isComposing`, `Tab`/`Shift+Tab`, `Enter`, `Ctrl+/`, `Alt+↑/↓`, `Ctrl+Enter`, `Ctrl+Shift+Enter`, auto-cierre, `title`/`aria-label`/`aria-keyshortcuts`, diálogo `showModal()`/`close`/foco, «Reiniciar» confirmación/`textoEstable`/sin progreso. | 90/90 en verde. |
+| T24 | `tests/sw.test.js`, `tests/interfaz.test.js` | Caché `maxcode-1.3.0` con 15 entradas (incluidos `./js/python.js` y `./js/editor.js`); caché 1.2.0 → 1.3.0; todo el conjunto sigue en verde. | 90/90 en verde. |
+
+### Pruebas funcionales en el navegador (T17–T24, 18/12/2026)
+
+Servidor estático local `python -m http.server 8765 --bind 127.0.0.1` sobre `http://127.0.0.1:8765/`. Consola limpia en todo el recorrido.
+
+| Tarea | Qué se probó | Resultado obtenido |
+| --- | --- | --- |
+| T17 | Intérprete Python en `js/python.js` cargado en la página; ejecución de `print`, `if`, `for`, `def`, `input` vía `▶ Ejecutar` en lecciones Python; errores de sintaxis mostrados en terminal. | **Cumple.** El intérprete propio ejecuta el subconjunto aprobado sin `eval` ni red; errores en español del catálogo (falta `:`, comillas sin cerrar, nombre no definido, división entre cero, etc.). |
+| T18 | `contenido.json` con `archivoEditor`/`lenguaje` y `ejecucion` en los 30 ejercicios Python; `▶ Ejecutar` con plantilla `{{codigo}}` + entrada (`input()` con `["Madrid"]` → `Madrid`). | **Cumple.** Pestaña `script.py` en Python, `respuesta.txt` en Lógica; `input()` funciona con entrada simulada; las 30 salidas exactas validadas en tests. |
+| T19 | Editor: pestaña, números de línea, línea activa, resaltado Python en capa `aria-hidden`, scroll sincronizado, `wrap="off"`, escritura nativa sin interferir. | **Cumple.** Tokens idénticos al texto del editor; capa y gutter sincronizan scroll; sin scroll horizontal de página. |
+| T20 | Navegación pura: entrar a lección abre el primer ejercicio pendiente; ir y venir entre ejercicios conserva borradores en memoria; primero pendiente entre cursos. | **Cumple.** `buscarPrimeraLeccionPendiente` y `indiceEjercicioInicial` funcionan; Anterior/Siguiente sin cambiar URL. |
+| T21 | Sidebar fija ≥ 960 px con cursos, % y estados «Completada ✓»/«Pendiente»; drawer < 960 px con telón, Escape, clic en telón, botón Cerrar, retorno de foco a «Cursos»; inicio compacto con 2 tarjetas y «Continuar». | **Cumple.** Verificado a 1280 px, 770 px y 320 px; `aria-current` en lección actual; sin scroll horizontal; foco visible. |
+| T22 | Lección tipo IDE 40/60: instrucciones + editor + terminal + Anterior/Siguiente; `▶ Ejecutar` salida real (`print("Hola")` → `Hola`); Comprobar vacío/incorrecto/pista/acierto; resueltos en solo lectura con `▶ Ejecutar` activo; «Lección completada ✓»; recarga conserva progreso. | **Cumple.** Ambos cursos, 1280/375/320 px, error de sintaxis, `input()` en 5.1, resueltos, borradores, consola limpia. |
+| T23 | Atajos reales de teclado: `Tab`/`Shift+Tab`, `Enter` tras `:` (autoindentación), `Ctrl+/` (comentar Python), `Alt+↑/↓` (mover líneas), `Ctrl+Enter` (▶ Ejecutar Python / Comprobar Lógica), `Ctrl+Shift+Enter` (Comprobar Python), auto-cierre `(`, `[`, `"`, `'` sin duplicar (`print("Hola")` carácter a carácter). Diálogo Atajos: abrir con botón, Escape y «Cerrar», retorno de foco. «Reiniciar»: confirmar, volver a texto estable, limpiar terminal/feedback, no tocar progreso; deshabilitado en resueltos/vacío; sin botón Ejecutar en Lógica. | **Cumple.** Verificado con `press_key`/`type_text` real en navegador a 1280 y 320 px; consola limpia. |
+| T24 | `sw.js` `CACHE = 'maxcode-1.3.0'` con 15 entradas; servidor detenido, recarga de inicio y lección desde caché; `▶ Ejecutar` funciona sin red; controlador activo; `caches` = [`maxcode-1.3.0`] (15 URLs). | **Cumple.** Inicio, lección y `▶ Ejecutar` (`print("Offline")` → `Offline`) funcionan con servidor detenido; consola sin errores. |
+
+> Nota: el puerto usado en las pruebas funcionales de T15 en adelante es `8765` (no `4173`); `README.md` documenta `8765`.
+
+### Criterios de aceptación (spec 003, CA-17 a CA-26)
+
+| Caso | Evidencia | Estado |
+| --- | --- | --- |
+| CA-17 | Barra lateral fija en escritorio (≥ 960 px) con nombre del curso, % y estados de lecciones; «Cerrar» solo en móvil; `aria-current` en lección actual. | **Cumple.** (T21, navegador 1280 px). |
+| CA-18 | Drawer en móvil (< 960 px): abrir con «Cursos», Escape, telón, botón Cerrar, elegir lección, retorno de foco a «Cursos», sin scroll de fondo. | **Cumple.** (T21, navegador 320/375 px). |
+| CA-19 | Inicio compacto: 2 tarjetas de curso con %, barra y «Continuar»; botón principal al primer pendiente; sin listas largas de lecciones. | **Cumple.** (T21, navegador). |
+| CA-20 | Lección tipo IDE: editor con pestaña (`script.py`/`respuesta.txt`), números de línea, línea activa, resaltado Python, terminal viva, `▶ Ejecutar`/`Comprobar`/`Reiniciar`/`Atajos`, Anterior/Siguiente, un ejercicio a la vez. | **Cumple.** (T22, navegador 1280/375/320 px). |
+| CA-21 | Atajos tipo VS Code y auto-cierre: `Tab`, `Shift+Tab`, `Enter`, `Ctrl+/`, `Alt+↑/↓`, `Ctrl+Enter`, `Ctrl+Shift+Enter`, auto-cierre de `(`, `[`, `"`, `'`; botones con `title`/`aria-label`/`aria-keyshortcuts`. | **Cumple.** (T23, teclado real en navegador). |
+| CA-22 | Intérprete Python propio sin `eval`/`new Function`/red; `MaxcodePython.ejecutar` → `{ok, salida, error}`; límites 20 000 pasos / 10 000 salida; catálogo de errores en español. | **Cumple.** (T17–T18, tests y navegador). |
+| CA-23 | Diálogo «Atajos del editor» accesible: `showModal()`/`open`, filas con `<kbd>`, nota Mac, Escape y «Cerrar», retorno de foco. | **Cumple.** (T23, navegador). |
+| CA-24 | «Reiniciar»: confirmación exacta, vuelve a `textoEstable`, limpia terminal/feedback, no toca progreso, deshabilitado en resueltos/vacío. | **Cumple.** (T23, navegador). |
+| CA-25 | `sw.js` caché `maxcode-1.3.0` con 15 entradas (incluidos `./js/python.js` y `./js/editor.js`); limpieza de `maxcode-1.2.0`. | **Cumple.** (T24, `tests/sw.test.js` y caché del navegador). |
+| CA-26 | Uso sin conexión: servidor detenido, recarga de inicio y lección desde caché; `▶ Ejecutar` funciona sin red; consola limpia. | **Cumple.** (T24, verificación offline real). |
+
+Publicación: por indicación del autor, T24 se ejecuta **sin `push`**: cambios en commit local en `main`, sin publicar. Queda pendiente el push y la comprobación de la URL publicada (CA-17 a CA-26 en GitHub Pages) cuando el autor lo autorice.
+
+`node --test` al cerrar T24: **90/90 en verde**.
 

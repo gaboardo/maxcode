@@ -86,6 +86,7 @@ test('install cachea la raíz y todos los archivos locales necesarios, y todos e
 
   assert.equal(llamadas.addAll.length, 1);
   const lista = llamadas.addAll[0].lista;
+  assert.equal(lista.length, 15);
   for (const requerido of [
     './',
     './index.html',
@@ -93,6 +94,8 @@ test('install cachea la raíz y todos los archivos locales necesarios, y todos e
     './contenido.json',
     './js/logica.js',
     './js/almacen.js',
+    './js/python.js',
+    './js/editor.js',
     './js/app.js',
   ]) {
     assert.ok(lista.includes(requerido), 'falta en la caché: ' + requerido);

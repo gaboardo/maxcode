@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var CACHE = 'maxcode-1.2.0';
+  var CACHE = 'maxcode-1.3.0';
   var ARCHIVOS = [
     './',
     './index.html',
@@ -15,6 +15,8 @@
     './fuentes/JetBrainsMono-500.woff2',
     './js/logica.js',
     './js/almacen.js',
+    './js/python.js',
+    './js/editor.js',
     './js/app.js',
   ];
 
