@@ -96,17 +96,91 @@ test('el CSS define sidebar fija en escritorio, drawer en móvil y tarjetas de i
   assert.match(CSS, /\.visualmente-oculta\s*\{/);
 });
 
-test('la lección conserva por ahora la vista anterior hasta T22', () => {
-  assert.match(APP, /function renderizarLeccion\(curso, leccion\)/);
-  assert.match(APP, /clase: 'leccion-cabecera__estado'/);
-  assert.match(APP, /chip leccion-cabecera__resueltos/);
-  assert.match(CSS, /\.leccion-cabecera__estado:empty/);
-  for (const id of ['titulo-explicacion', 'titulo-ejemplo']) {
-    assert.match(APP, new RegExp("aria-labelledby': '" + id + "'"));
-    assert.match(APP, new RegExp("atributos: \\{ id: '" + id + "' \\}"));
-  }
-  assert.match(APP, /var formulario = el\(\s*'form',\s*\{\s*clase: 'ejercicio',\s*atributos: \{ novalidate: true \},/);
-  assert.match(APP, /formulario\.addEventListener\('submit'/);
+test('la vista de lección es tipo IDE: dos zonas, un ejercicio a la vez y acciones', () => {
+  assert.match(APP, /function renderizarLeccionActual\(\)/);
+  assert.match(APP, /Logica\.indiceEjercicioInicial\(\s*curso, leccion, estado\.progreso\.resueltos\s*\)/);
+  assert.match(APP, /clase: 'leccion-layout'/);
+  assert.match(APP, /clase: 'leccion-instrucciones'/);
+  assert.match(APP, /clase: 'leccion-practica'/);
+  assert.match(APP, /'aria-label': 'Editor y terminal'/);
+  assert.match(APP, /'Ejercicio ' \+ \(indice \+ 1\) \+ ' de ' \+ total/);
+  assert.match(APP, /texto: '← Anterior'/);
+  assert.match(APP, /texto: 'Siguiente →'/);
+  assert.match(APP, /'aria-label': 'Navegación de ejercicios'/);
+  assert.match(APP, /'Lección completada ✓' : ''/);
+  assert.match(APP, /clase: 'ejercicio-enunciado'/);
+  assert.match(APP, /clase: 'panel panel--ejemplo'/);
   assert.match(APP, /el\('pre', \{ clase: 'panel__codigo' \}/);
-  assert.match(CSS, /\.panel__codigo\s*\{/);
+  assert.match(APP, /aria-labelledby': 'titulo-explicacion'/);
+  assert.match(APP, /aria-labelledby': 'titulo-ejemplo'/);
+  assert.doesNotMatch(APP, /clase: 'ejercicio',/);
+  assert.doesNotMatch(APP, /clase: 'ejercicios'/);
+});
+
+test('el editor tiene pestaña, números, línea activa, resaltado Python y textarea accesible', () => {
+  assert.match(APP, /curso\.archivoEditor \|\| \(esPython \? 'script\.py' : 'respuesta\.txt'\)/);
+  assert.match(APP, /clase: 'editor__pestana'/);
+  assert.match(APP, /clase: 'editor__gutter'/);
+  assert.match(APP, /clase: 'editor__num'/);
+  assert.match(APP, /clase: 'editor__linea-activa'/);
+  assert.match(APP, /clase: 'editor__resaltado', atributos: \{ 'aria-hidden': 'true' \}/);
+  assert.match(APP, /Editor\.tokenizarPython\(texto\)/);
+  assert.match(APP, /'token token--' \+ token\.tipo/);
+  assert.match(APP, /id: 'editor-codigo'/);
+  assert.match(APP, /wrap: 'off'/);
+  assert.match(APP, /spellcheck: 'false'/);
+  assert.match(APP, /autocapitalize: 'off'/);
+  assert.match(APP, /autocomplete: 'off'/);
+  assert.match(APP, /autocorrect: 'off'/);
+  assert.match(APP, /'Editor de código' : 'Editor de respuesta'/);
+  assert.match(APP, /'Escribe aquí tu línea de Python' : 'Escribe aquí tu respuesta'/);
+  assert.match(APP, /textarea\.readOnly = true/);
+  assert.match(APP, /sincronizarScrollEditor/);
+  assert.match(APP, /translate\(' \+ \(-ui\.textarea\.scrollLeft\)/);
+  assert.match(APP, /actualizarLineaActivaEditor/);
+});
+
+test('la Terminal, Ejecutar y Comprobar usan el intérprete propio y guardan progreso', () => {
+  assert.match(APP, /var Python = window\.MaxcodePython/);
+  assert.match(APP, /var Editor = window\.MaxcodeEditor/);
+  assert.match(APP, /plantilla\.split\('\{\{codigo\}\}'\)\.join\(ui\.textarea\.value\)/);
+  assert.match(APP, /Python\.ejecutar\(programa, \{ entrada: entrada \}\)/);
+  assert.match(APP, /texto: '▶ Ejecutar'/);
+  assert.match(APP, /title: 'Ejecutar \(Ctrl\+Enter\)'/);
+  assert.match(APP, /'aria-keyshortcuts': 'Control\+Enter'/);
+  assert.match(APP, /title: esPython \? 'Comprobar \(Ctrl\+Shift\+Enter\)' : 'Comprobar \(Ctrl\+Enter\)'/);
+  assert.match(APP, /'aria-keyshortcuts': esPython \? 'Control\+Shift\+Enter' : 'Control\+Enter'/);
+  assert.match(APP, /Pulsa ▶ Ejecutar para ver la salida de tu código\./);
+  assert.match(APP, /Pulsa Comprobar para ver el resultado de tu respuesta\./);
+  assert.match(APP, /\(El código se ejecutó sin errores y sin salida\)/);
+  assert.match(APP, /role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true'/);
+  assert.match(APP, /aria-labelledby': 'titulo-terminal'/);
+  assert.match(APP, /Logica\.evaluarRespuesta\(ui\.textarea\.value, ui\.ejercicio\)/);
+  assert.match(APP, /Almacen\.guardarProgreso\(estado\.progreso\)/);
+  assert.match(APP, /texto: resuelto \? 'Resuelto ✓' : 'Sin resolver'/);
+  assert.match(APP, /estado\.borradores\[clave\] = textarea\.value/);
+  assert.match(APP, /enfocarTrasAcertar/);
+  assert.match(APP, /clase: 'feedback',\s*atributos: \{ role: 'status', 'aria-live': 'polite' \}/);
+  assert.match(APP, /feedback--' \+ tipo/);
+  assert.match(APP, /terminal__salida--' \+ tipo/);
+});
+
+test('el CSS define el IDE 40/60, editor con capas, tokens, terminal y responsive', () => {
+  assert.match(CSS, /\.leccion-layout\s*\{[^}]*grid-template-columns: minmax\(0, 0\.4fr\) minmax\(0, 0\.6fr\);/);
+  assert.match(CSS, /@media \(max-width: 959px\) \{[\s\S]*?\.leccion-layout \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(CSS, /\.editor__pestana\s*\{/);
+  assert.match(CSS, /\.editor__gutter\s*\{/);
+  assert.match(CSS, /\.editor__input,\s*\.editor__resaltado\s*\{/);
+  assert.match(CSS, /\.editor--python \.editor__input\s*\{\s*color: transparent;/);
+  assert.match(CSS, /\.token--palabraClave\s*\{/);
+  assert.match(CSS, /\.token--funcion\s*\{/);
+  assert.match(CSS, /\.token--cadena\s*\{/);
+  assert.match(CSS, /\.token--numero\s*\{/);
+  assert.match(CSS, /\.token--comentario\s*\{/);
+  assert.match(CSS, /\.terminal__salida\s*\{/);
+  assert.match(CSS, /\.terminal__salida--error \.terminal__linea--error\s*\{/);
+  assert.match(CSS, /\.feedback--ok\s*\{/);
+  assert.match(CSS, /\.feedback--error\s*\{/);
+  assert.match(CSS, /\.feedback--aviso\s*\{/);
+  assert.match(CSS, /\.editor__body:focus-within\s*\{/);
 });

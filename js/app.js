@@ -3,6 +3,8 @@
 
   var Logica = window.MaxcodeLogica;
   var Almacen = window.MaxcodeAlmacen;
+  var Python = window.MaxcodePython;
+  var Editor = window.MaxcodeEditor;
 
   var TITULO_INICIO = 'Maxcode — Aprende lógica de programación y Python';
   var contenedor = null;
@@ -17,6 +19,10 @@
     progreso: Logica.crearProgresoVacio(),
     cargando: true,
     error: false,
+    leccionActual: null,
+    ejercicioIndice: 0,
+    borradores: {},
+    ui: null,
   };
 
   function el(etiqueta, opciones, hijos) {
@@ -388,51 +394,206 @@
     document.title = TITULO_INICIO;
   }
 
-  /* ---------- Vista de lección ---------- */
+  /* ---------- Vista de lección tipo IDE ---------- */
 
-  function aplicarEstadoResuelto(formulario, retro, campo, boton, cabecera, mensajeAcierto) {
-    formulario.classList.remove('ejercicio--error', 'ejercicio--aviso');
-    formulario.classList.add('ejercicio--resuelto');
-    campo.disabled = true;
-    boton.disabled = true;
-    campo.removeAttribute('aria-invalid');
-
-    if (!cabecera.querySelector('.ejercicio__estado')) {
-      cabecera.appendChild(el('span', { clase: 'ejercicio__estado', texto: 'Resuelto ✓' }));
-    }
-
-    retro.replaceChildren(el('p', { clase: 'retro retro--ok', texto: mensajeAcierto }));
+  function esCursoPython(curso) {
+    return !!(curso && curso.lenguaje === 'python');
   }
 
-  function comprobarRespuesta(formulario, retro, cabecera, campo, boton, curso, leccion, ejercicio, mensajes) {
-    var veredicto = Logica.evaluarRespuesta(campo.value, ejercicio);
-    formulario.classList.remove('ejercicio--error', 'ejercicio--aviso');
+  function claveDeEjercicio(curso, leccion, ejercicio) {
+    if (!curso || !leccion || !ejercicio) {
+      return '';
+    }
+    return Logica.claveEjercicio(curso.id, leccion.id, ejercicio.id);
+  }
 
-    if (veredicto === 'vacio') {
-      formulario.classList.add('ejercicio--aviso');
-      campo.setAttribute('aria-invalid', 'true');
-      retro.replaceChildren(el('p', { clase: 'retro retro--aviso', texto: mensajes.vacio }));
-      campo.focus();
+  function esPunteroGrueso() {
+    return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  }
+
+  function lineaDePosicion(texto, posicion) {
+    return String(texto).slice(0, posicion).split('\n').length - 1;
+  }
+
+  function crearFragmentoTokensPython(texto) {
+    var tokens = Editor.tokenizarPython(texto);
+    var fragmento = document.createDocumentFragment();
+    tokens.forEach(function (token) {
+      if (token.tipo === 'texto') {
+        fragmento.appendChild(document.createTextNode(token.texto));
+      } else {
+        fragmento.appendChild(el('span', {
+          clase: 'token token--' + token.tipo,
+          texto: token.texto,
+        }));
+      }
+    });
+    return fragmento;
+  }
+
+  function actualizarNumerosEditor() {
+    var ui = estado.ui;
+    if (!ui || !ui.numeros) {
       return;
     }
+    var lineas = ui.textarea.value.split('\n');
+    var fragmento = document.createDocumentFragment();
+    lineas.forEach(function (_, indice) {
+      fragmento.appendChild(el('span', { clase: 'editor__num', texto: String(indice + 1) }));
+    });
+    ui.numeros.replaceChildren(fragmento);
+  }
 
-    if (veredicto === 'incorrecto') {
-      formulario.classList.add('ejercicio--error');
-      campo.setAttribute('aria-invalid', 'true');
-      retro.replaceChildren(
-        el('p', { clase: 'retro retro--error', texto: mensajes.error }),
-        el('p', { clase: 'retro retro--pista', texto: mensajes.prefijoPista + ejercicio.pista })
-      );
-      campo.focus();
+  function actualizarLineaActivaEditor() {
+    var ui = estado.ui;
+    if (!ui || !ui.textarea || !ui.lineaActiva) {
       return;
     }
+    var estilo = window.getComputedStyle(ui.textarea);
+    var altoLinea = parseFloat(estilo.lineHeight) || 21;
+    var rellenoSuperior = parseFloat(estilo.paddingTop) || 12;
+    var cursor = typeof ui.textarea.selectionStart === 'number' ? ui.textarea.selectionStart : 0;
+    var linea = lineaDePosicion(ui.textarea.value, cursor);
+    ui.lineaActiva.style.top = (rellenoSuperior + linea * altoLinea - ui.textarea.scrollTop) + 'px';
+    ui.lineaActiva.style.height = altoLinea + 'px';
+    if (ui.numeros) {
+      var numeros = ui.numeros.children;
+      for (var i = 0; i < numeros.length; i++) {
+        numeros[i].classList.toggle('editor__num--activa', i === linea);
+      }
+    }
+  }
 
-    var clave = Logica.claveEjercicio(curso.id, leccion.id, ejercicio.id);
-    estado.progreso = Logica.agregarResuelto(estado.progreso, clave);
-    Almacen.guardarProgreso(estado.progreso);
-    aplicarEstadoResuelto(formulario, retro, campo, boton, cabecera, mensajes.acierto);
-    actualizarEstadoLeccion(curso, leccion);
-    enfocarSiguienteEjercicio(formulario);
+  function sincronizarScrollEditor() {
+    var ui = estado.ui;
+    if (!ui || !ui.textarea) {
+      return;
+    }
+    if (ui.capa) {
+      ui.capa.style.transform = 'translate(' + (-ui.textarea.scrollLeft) + 'px,' +
+        (-ui.textarea.scrollTop) + 'px)';
+    }
+    if (ui.numeros) {
+      ui.numeros.style.transform = 'translateY(' + (-ui.textarea.scrollTop) + 'px)';
+    }
+    actualizarLineaActivaEditor();
+  }
+
+  function refrescarEditor() {
+    var ui = estado.ui;
+    if (!ui || !ui.textarea) {
+      return;
+    }
+    if (ui.capaCodigo) {
+      ui.capaCodigo.replaceChildren(crearFragmentoTokensPython(ui.textarea.value));
+    }
+    actualizarNumerosEditor();
+    actualizarLineaActivaEditor();
+    if (ui.botonReiniciar && !ui.sinEjercicio) {
+      ui.botonReiniciar.disabled = ui.resuelto || ui.textarea.value.trim() === '';
+    }
+  }
+
+  function guardarBorradorActual() {
+    var ui = estado.ui;
+    if (!ui || ui.resuelto || !ui.ejercicio || !ui.curso || !ui.leccion) {
+      return;
+    }
+    var clave = claveDeEjercicio(ui.curso, ui.leccion, ui.ejercicio);
+    if (clave) {
+      estado.borradores[clave] = ui.textarea.value;
+    }
+  }
+
+  function partirLineas(texto) {
+    var lineas = String(texto === null || texto === undefined ? '' : texto).split('\n');
+    if (lineas.length > 1 && lineas[lineas.length - 1] === '') {
+      lineas.pop();
+    }
+    return lineas;
+  }
+
+  function pintarLineasTerminal(lineas, tipo) {
+    var ui = estado.ui;
+    if (!ui || !ui.terminalSalida) {
+      return;
+    }
+    var salida = ui.terminalSalida;
+    salida.className = 'terminal__salida' + (tipo ? ' terminal__salida--' + tipo : '');
+    var fragmento = document.createDocumentFragment();
+    lineas.forEach(function (linea) {
+      var esError = typeof linea === 'object' && linea !== null;
+      var texto = esError ? linea.texto : linea;
+      fragmento.appendChild(el('span', {
+        clase: 'terminal__linea' + (esError ? ' terminal__linea--error' : ''),
+        texto: texto === '' ? '\u00a0' : String(texto),
+      }));
+    });
+    salida.replaceChildren(fragmento);
+    salida.scrollTop = 0;
+  }
+
+  function pintarFeedback(texto, tipo) {
+    var ui = estado.ui;
+    if (!ui || !ui.feedback) {
+      return;
+    }
+    ui.feedback.className = 'feedback' + (tipo ? ' feedback--' + tipo : '');
+    ui.feedback.textContent = texto;
+  }
+
+  function mostrarResultadoPython(resultado) {
+    if (!resultado) {
+      return;
+    }
+    var salida = typeof resultado.salida === 'string' ? resultado.salida : '';
+    if (resultado.ok) {
+      if (salida === '') {
+        pintarLineasTerminal(['(El código se ejecutó sin errores y sin salida)'], '');
+      } else {
+        pintarLineasTerminal(partirLineas(salida), '');
+      }
+      return;
+    }
+    var lineas = [];
+    if (salida !== '') {
+      partirLineas(salida).forEach(function (linea) {
+        lineas.push(linea);
+      });
+    }
+    if (resultado.error) {
+      lineas.push({ texto: resultado.error, error: true });
+    }
+    pintarLineasTerminal(lineas, 'error');
+  }
+
+  function ejecutarPythonActual() {
+    var ui = estado.ui;
+    if (!ui || !ui.esPython || !ui.ejercicio) {
+      return;
+    }
+    var ejecucion = ui.ejercicio.ejecucion || {};
+    var plantilla = typeof ejecucion.plantilla === 'string' && ejecucion.plantilla !== ''
+      ? ejecucion.plantilla
+      : '{{codigo}}';
+    var programa = plantilla.split('{{codigo}}').join(ui.textarea.value);
+    var entrada = Array.isArray(ejecucion.entrada) ? ejecucion.entrada : [];
+    var resultado = Python.ejecutar(programa, { entrada: entrada });
+    mostrarResultadoPython(resultado);
+  }
+
+  function enfocarTrasAcertar() {
+    var ui = estado.ui;
+    if (!ui) {
+      return;
+    }
+    if (ui.botonSiguiente && !ui.botonSiguiente.disabled) {
+      ui.botonSiguiente.focus();
+    } else if (ui.botonAnterior && !ui.botonAnterior.disabled) {
+      ui.botonAnterior.focus();
+    } else if (ui.textarea) {
+      ui.textarea.focus();
+    }
   }
 
   function actualizarEstadoLeccion(curso, leccion) {
@@ -441,135 +602,339 @@
       var completada = Logica.calcularLeccionCompletada(curso.id, leccion, estado.progreso.resueltos);
       estadoLeccion.textContent = completada ? 'Lección completada ✓' : '';
     }
-
-    var chipResueltos = contenedor.querySelector('.leccion-cabecera__resueltos');
-    if (chipResueltos && Array.isArray(leccion.ejercicios)) {
-      var resueltos = 0;
-      leccion.ejercicios.forEach(function (ejercicio) {
-        var clave = Logica.claveEjercicio(curso.id, leccion.id, ejercicio.id);
-        if (Logica.estaResuelto(clave, estado.progreso.resueltos)) {
-          resueltos++;
-        }
-      });
-      chipResueltos.textContent = resueltos + ' de ' + leccion.ejercicios.length + ' resueltos';
-    }
     renderizarBarraLateral(leccion.id);
   }
 
-  function enfocarSiguienteEjercicio(formulario) {
-    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+  function resolverEjercicioActual(mensajeAcierto) {
+    var ui = estado.ui;
+    if (!ui || !ui.ejercicio) {
       return;
     }
-
-    var ejercicios = Array.prototype.slice.call(contenedor.querySelectorAll('.ejercicio'));
-    var indice = ejercicios.indexOf(formulario);
-    var siguiente = null;
-    var i;
-
-    for (i = indice + 1; i < ejercicios.length && !siguiente; i += 1) {
-      var campo = ejercicios[i].querySelector('input');
-      if (campo && !campo.disabled) {
-        siguiente = campo;
-      }
-    }
-    for (i = 0; i < indice && !siguiente; i += 1) {
-      var anterior = ejercicios[i].querySelector('input');
-      if (anterior && !anterior.disabled) {
-        siguiente = anterior;
-      }
+    var clave = claveDeEjercicio(ui.curso, ui.leccion, ui.ejercicio);
+    estado.progreso = Logica.agregarResuelto(estado.progreso, clave);
+    Almacen.guardarProgreso(estado.progreso);
+    if (clave) {
+      delete estado.borradores[clave];
     }
 
-    if (siguiente) {
-      siguiente.focus();
-      return;
-    }
+    ui.resuelto = true;
+    ui.textarea.readOnly = true;
+    ui.textarea.removeAttribute('aria-invalid');
+    ui.chip.textContent = 'Resuelto ✓';
+    ui.chip.className = 'editor__chip editor__chip--resuelto';
+    ui.editor.classList.add('editor--resuelto');
+    ui.botonComprobar.disabled = true;
+    ui.botonReiniciar.disabled = true;
 
-    var volver = contenedor.querySelector('.volver');
-    if (volver) {
-      volver.focus();
+    if (ui.esPython) {
+      pintarFeedback(mensajeAcierto, 'ok');
+    } else {
+      pintarLineasTerminal([mensajeAcierto], 'ok');
     }
+    actualizarEstadoLeccion(ui.curso, ui.leccion);
+    enfocarTrasAcertar();
   }
 
-  function crearEjercicio(curso, leccion, ejercicio, indice, mensajes) {
-    var clave = Logica.claveEjercicio(curso.id, leccion.id, ejercicio.id);
-    var resuelto = Logica.estaResuelto(clave, estado.progreso.resueltos);
+  function comprobarActual() {
+    var ui = estado.ui;
+    if (!ui || !ui.ejercicio || ui.resuelto) {
+      return;
+    }
+    var mensajes = estado.contenido.mensajes;
+    var veredicto = Logica.evaluarRespuesta(ui.textarea.value, ui.ejercicio);
 
-    var campo = el('input', {
-      clase: 'ejercicio__campo',
-      atributos: {
-        type: 'text',
-        autocomplete: 'off',
-        autocapitalize: 'off',
-        autocorrect: 'off',
-        spellcheck: 'false',
-        placeholder: 'Tu respuesta',
-        'aria-label': 'Tu respuesta al ejercicio ' + (indice + 1),
-      },
+    if (veredicto === 'vacio') {
+      ui.textarea.setAttribute('aria-invalid', 'true');
+      if (ui.esPython) {
+        pintarFeedback(mensajes.vacio, 'aviso');
+      } else {
+        pintarLineasTerminal([mensajes.vacio], 'aviso');
+      }
+      ui.textarea.focus();
+      return;
+    }
+
+    if (veredicto === 'incorrecto') {
+      ui.textarea.setAttribute('aria-invalid', 'true');
+      var conPista = mensajes.error + '\n' + mensajes.prefijoPista + ui.ejercicio.pista;
+      if (ui.esPython) {
+        pintarFeedback(conPista, 'error');
+      } else {
+        pintarLineasTerminal(partirLineas(conPista), 'error');
+      }
+      ui.textarea.focus();
+      return;
+    }
+
+    ui.textarea.removeAttribute('aria-invalid');
+    resolverEjercicioActual(mensajes.acierto);
+  }
+
+  function crearSeccionEditor(ui, esPython, archivo, etiqueta, placeholder, textoInicial, resuelto, sinEjercicio) {
+    var chip = el('span', {
+      clase: 'editor__chip' + (resuelto ? ' editor__chip--resuelto' : ''),
+      texto: resuelto ? 'Resuelto ✓' : 'Sin resolver',
     });
-
-    var boton = el('button', {
-      clase: 'btn',
-      texto: 'Comprobar',
-      atributos: { type: 'submit' },
-    });
-
-    var retro = el('div', { clase: 'ejercicio__retro', atributos: { role: 'status', 'aria-live': 'polite' } });
-
-    var cabecera = el('div', { clase: 'ejercicio__head' }, [
-      el('span', { clase: 'ejercicio__num', texto: ejercicio.id }),
+    var head = el('div', { clase: 'editor__head' }, [
+      el('span', { clase: 'editor__pestana' }, [
+        el('span', { clase: 'editor__pestana-icono', atributos: { 'aria-hidden': 'true' } }),
+        el('span', { texto: archivo }),
+      ]),
+      chip,
     ]);
 
-    var formulario = el(
-      'form',
-      {
-        clase: 'ejercicio',
-        atributos: { novalidate: true },
-      },
-      [
-        cabecera,
-        el('p', { clase: 'ejercicio__enunciado', texto: ejercicio.enunciado }),
-        el('div', { clase: 'ejercicio__row' }, [campo, boton]),
-        retro,
-      ]
-    );
+    var numeros = el('div', { clase: 'editor__gutter-numeros' });
+    var gutter = el('div', {
+      clase: 'editor__gutter',
+      atributos: { 'aria-hidden': 'true' },
+    }, [numeros]);
 
-    if (resuelto) {
-      aplicarEstadoResuelto(formulario, retro, campo, boton, cabecera, mensajes.acierto);
-    } else {
-      formulario.addEventListener('submit', function (evento) {
-        evento.preventDefault();
-        comprobarRespuesta(formulario, retro, cabecera, campo, boton, curso, leccion, ejercicio, mensajes);
+    var lineaActiva = el('div', { clase: 'editor__linea-activa', atributos: { 'aria-hidden': 'true' } });
+    var capa = null;
+    var textarea = el('textarea', {
+      clase: 'editor__input',
+      atributos: {
+        id: 'editor-codigo',
+        wrap: 'off',
+        spellcheck: 'false',
+        autocapitalize: 'off',
+        autocomplete: 'off',
+        autocorrect: 'off',
+        placeholder: placeholder,
+        rows: '1',
+      },
+    });
+    textarea.value = textoInicial;
+    if (resuelto || sinEjercicio) {
+      textarea.readOnly = true;
+    }
+    if (sinEjercicio) {
+      textarea.disabled = true;
+    }
+
+    var areaHijos = [lineaActiva];
+    if (esPython) {
+      capa = el('pre', { clase: 'editor__resaltado', atributos: { 'aria-hidden': 'true' } }, [
+        el('code'),
+      ]);
+      areaHijos.push(capa);
+    }
+    areaHijos.push(textarea);
+    var area = el('div', { clase: 'editor__area' }, areaHijos);
+    var cuerpo = el('div', { clase: 'editor__body' }, [gutter, area]);
+    var label = el('label', {
+      clase: 'visualmente-oculta',
+      texto: etiqueta,
+      atributos: { for: 'editor-codigo' },
+    });
+
+    var botonEjecutar = null;
+    if (esPython) {
+      botonEjecutar = el('button', {
+        clase: 'btn btn--primary btn--accion',
+        texto: '▶ Ejecutar',
+        atributos: {
+          type: 'button',
+          title: 'Ejecutar (Ctrl+Enter)',
+          'aria-keyshortcuts': 'Control+Enter',
+        },
+      });
+    }
+    var botonComprobar = el('button', {
+      clase: 'btn btn--cielo btn--accion',
+      texto: 'Comprobar',
+      atributos: {
+        type: 'button',
+        title: esPython ? 'Comprobar (Ctrl+Shift+Enter)' : 'Comprobar (Ctrl+Enter)',
+        'aria-keyshortcuts': esPython ? 'Control+Shift+Enter' : 'Control+Enter',
+      },
+    });
+    var botonReiniciar = el('button', {
+      clase: 'btn btn--ghost btn--accion',
+      texto: 'Reiniciar',
+      atributos: {
+        type: 'button',
+        title: 'Reiniciar: borra lo escrito y vuelve al inicio del ejercicio',
+      },
+    });
+    var botonAtajos = el('button', {
+      clase: 'btn btn--ghost btn--accion',
+      texto: 'Atajos',
+      atributos: { type: 'button', 'aria-haspopup': 'dialog' },
+    });
+
+    if (resuelto || sinEjercicio) {
+      botonComprobar.disabled = true;
+    }
+    if (sinEjercicio) {
+      botonReiniciar.disabled = true;
+      botonAtajos.disabled = true;
+      if (botonEjecutar) {
+        botonEjecutar.disabled = true;
+      }
+    }
+
+    var accionesHijos = [];
+    if (botonEjecutar) {
+      accionesHijos.push(botonEjecutar);
+    }
+    accionesHijos.push(botonComprobar, botonReiniciar, botonAtajos);
+    var acciones = el('div', { clase: 'editor__acciones' }, accionesHijos);
+
+    var feedback = null;
+    if (esPython) {
+      feedback = el('div', {
+        clase: 'feedback',
+        atributos: { role: 'status', 'aria-live': 'polite' },
       });
     }
 
-    return formulario;
-  }
+    var seccion = el('section', {
+      clase: 'editor' + (esPython ? ' editor--python' : ' editor--texto'),
+      atributos: { 'aria-label': etiqueta },
+    }, [label, head, cuerpo, acciones]);
+    if (feedback) {
+      seccion.appendChild(feedback);
+    }
 
-  function renderizarLeccion(curso, leccion) {
-    var mensajes = estado.contenido.mensajes;
-    var numero = curso.lecciones.indexOf(leccion) + 1;
-    var total = curso.lecciones.length;
-    var completada = Logica.calcularLeccionCompletada(curso.id, leccion, estado.progreso.resueltos);
+    ui.editor = seccion;
+    ui.textarea = textarea;
+    ui.chip = chip;
+    ui.capa = capa;
+    ui.capaCodigo = capa ? capa.querySelector('code') : null;
+    ui.numeros = numeros;
+    ui.lineaActiva = lineaActiva;
+    ui.feedback = feedback;
+    ui.botonEjecutar = botonEjecutar;
+    ui.botonComprobar = botonComprobar;
+    ui.botonReiniciar = botonReiniciar;
+    ui.botonAtajos = botonAtajos;
 
-    var ejerciciosContainer = el('section', { clase: 'ejercicios' });
-    leccion.ejercicios.forEach(function (ejercicio, indice) {
-      ejerciciosContainer.appendChild(crearEjercicio(curso, leccion, ejercicio, indice, mensajes));
-    });
+    if (sinEjercicio) {
+      return seccion;
+    }
 
-    var resueltos = 0;
-    leccion.ejercicios.forEach(function (ejercicio) {
-      var clave = Logica.claveEjercicio(curso.id, leccion.id, ejercicio.id);
-      if (Logica.estaResuelto(clave, estado.progreso.resueltos)) {
-        resueltos++;
+    if (botonEjecutar) {
+      botonEjecutar.addEventListener('click', ejecutarPythonActual);
+    }
+    botonComprobar.addEventListener('click', comprobarActual);
+
+    textarea.addEventListener('input', function () {
+      var actual = estado.ui;
+      if (!actual || actual.resuelto) {
+        return;
+      }
+      var clave = claveDeEjercicio(actual.curso, actual.leccion, actual.ejercicio);
+      if (clave) {
+        estado.borradores[clave] = textarea.value;
+      }
+      textarea.removeAttribute('aria-invalid');
+      if (actual.capaCodigo) {
+        actual.capaCodigo.replaceChildren(crearFragmentoTokensPython(textarea.value));
+      }
+      actualizarNumerosEditor();
+      actualizarLineaActivaEditor();
+      if (actual.botonReiniciar) {
+        actual.botonReiniciar.disabled = textarea.value.trim() === '';
       }
     });
+    textarea.addEventListener('scroll', sincronizarScrollEditor);
+    textarea.addEventListener('keyup', actualizarLineaActivaEditor);
+    textarea.addEventListener('click', actualizarLineaActivaEditor);
+    textarea.addEventListener('focus', actualizarLineaActivaEditor);
+
+    return seccion;
+  }
+
+  function crearSeccionTerminal(esPython) {
+    var salida = el('div', {
+      clase: 'terminal__salida',
+      atributos: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+    });
+    salida.textContent = esPython
+      ? 'Pulsa ▶ Ejecutar para ver la salida de tu código.'
+      : 'Pulsa Comprobar para ver el resultado de tu respuesta.';
+    var head = el('div', { clase: 'terminal__head' }, [
+      el('h2', {
+        clase: 'terminal__titulo',
+        texto: 'Terminal',
+        atributos: { id: 'titulo-terminal' },
+      }),
+      el('span', { clase: 'terminal__puntos', atributos: { 'aria-hidden': 'true' } }, [
+        el('i'),
+        el('i'),
+        el('i'),
+      ]),
+    ]);
+    return el('section', {
+      clase: 'terminal',
+      atributos: { 'aria-labelledby': 'titulo-terminal' },
+    }, [head, salida]);
+  }
+
+  function cambiarEjercicio(nuevoIndice) {
+    var actual = estado.leccionActual;
+    if (!actual) {
+      return;
+    }
+    var ejercicios = Array.isArray(actual.leccion.ejercicios) ? actual.leccion.ejercicios : [];
+    var indiceAnterior = estado.ejercicioIndice;
+    if (nuevoIndice < 0 || nuevoIndice >= ejercicios.length || nuevoIndice === indiceAnterior) {
+      return;
+    }
+    guardarBorradorActual();
+    estado.ejercicioIndice = nuevoIndice;
+    renderizarLeccionActual();
+    var ui = estado.ui;
+    if (!ui) {
+      return;
+    }
+    var direccion = nuevoIndice > indiceAnterior ? 1 : -1;
+    if (esPunteroGrueso()) {
+      var boton = direccion > 0 ? ui.botonSiguiente : ui.botonAnterior;
+      if (!boton || boton.disabled) {
+        boton = direccion > 0 ? ui.botonAnterior : ui.botonSiguiente;
+      }
+      if (boton) {
+        boton.focus();
+      }
+    } else if (ui.textarea) {
+      ui.textarea.focus();
+    }
+  }
+
+  function renderizarLeccionActual() {
+    var actual = estado.leccionActual;
+    if (!actual) {
+      return;
+    }
+    var curso = actual.curso;
+    var leccion = actual.leccion;
+    var esPython = esCursoPython(curso);
+    var ejercicios = Array.isArray(leccion.ejercicios) ? leccion.ejercicios : [];
+    var total = ejercicios.length;
+    var indice = total > 0 ? Math.max(0, Math.min(estado.ejercicioIndice, total - 1)) : 0;
+    estado.ejercicioIndice = indice;
+    var ejercicio = total > 0 ? ejercicios[indice] : null;
+    var hayEjercicio = !!(ejercicio && typeof ejercicio === 'object');
+    var clave = hayEjercicio ? claveDeEjercicio(curso, leccion, ejercicio) : '';
+    var resuelto = hayEjercicio && Logica.estaResuelto(clave, estado.progreso.resueltos);
+    var completada = Logica.calcularLeccionCompletada(curso.id, leccion, estado.progreso.resueltos);
+    var mensajes = estado.contenido.mensajes;
+
+    var numero = curso.lecciones.indexOf(leccion) + 1;
+    var totalLecciones = curso.lecciones.length;
 
     var cabeceraHijos = [
       el('p', {
         clase: 'leccion-cabecera__etiqueta',
-        texto: curso.nombre + ' · Lección ' + numero + ' de ' + total,
+        texto: curso.nombre + ' · Lección ' + numero + ' de ' + totalLecciones,
       }),
-      el('h1', { clase: 'leccion-cabecera__titulo', texto: leccion.titulo }),
+      el('h1', {
+        clase: 'leccion-cabecera__titulo',
+        texto: leccion.titulo,
+        atributos: { id: 'titulo-leccion' },
+      }),
       el('p', {
         clase: 'leccion-cabecera__estado',
         texto: completada ? 'Lección completada ✓' : '',
@@ -577,41 +942,148 @@
       }),
     ];
     if (typeof leccion.descripcion === 'string' && leccion.descripcion.trim() !== '') {
-      cabeceraHijos.push(
-        el('p', { clase: 'leccion-cabecera__descripcion', texto: leccion.descripcion })
-      );
+      cabeceraHijos.push(el('p', {
+        clase: 'leccion-cabecera__descripcion',
+        texto: leccion.descripcion,
+      }));
     }
-    cabeceraHijos.push(el('div', { clase: 'leccion-cabecera__meta' }, [
-      el('span', {
-        clase: 'chip leccion-cabecera__resueltos',
-        texto: resueltos + ' de ' + leccion.ejercicios.length + ' resueltos',
-      }),
-      el('span', { clase: 'chip chip--ghost', texto: '~ 6 min' }),
-    ]));
 
     var contenidoEjemplo =
       typeof leccion.ejemplo === 'string' && leccion.ejemplo.indexOf('\n') !== -1
         ? el('pre', { clase: 'panel__codigo' }, [el('code', { texto: leccion.ejemplo })])
         : el('p', { texto: leccion.ejemplo });
 
-    var articulo = el('article', { clase: 'leccion-vista' }, [
-      el('a', { clase: 'volver', texto: '← Volver al curso', atributos: { href: '#/' } }),
-      el('header', { clase: 'leccion-cabecera' }, cabeceraHijos),
-      el('div', { clase: 'grid-2' }, [
-        el('section', { clase: 'panel', atributos: { 'aria-labelledby': 'titulo-explicacion' } }, [
-          el('p', { clase: 'panel__label', texto: 'Explicación', atributos: { id: 'titulo-explicacion' } }),
-          el('p', { texto: leccion.explicacion }),
-        ]),
-        el('section', { clase: 'panel panel--ejemplo', atributos: { 'aria-labelledby': 'titulo-ejemplo' } }, [
-          el('p', { clase: 'panel__label', texto: 'Ejemplo', atributos: { id: 'titulo-ejemplo' } }),
-          contenidoEjemplo,
-        ]),
+    var instruccionesHijos = cabeceraHijos.concat([
+      el('section', {
+        clase: 'panel',
+        atributos: { 'aria-labelledby': 'titulo-explicacion' },
+      }, [
+        el('p', {
+          clase: 'panel__label',
+          texto: 'Explicación',
+          atributos: { id: 'titulo-explicacion' },
+        }),
+        el('p', { texto: leccion.explicacion }),
       ]),
-      ejerciciosContainer,
+      el('section', {
+        clase: 'panel panel--ejemplo',
+        atributos: { 'aria-labelledby': 'titulo-ejemplo' },
+      }, [
+        el('p', {
+          clase: 'panel__label',
+          texto: 'Ejemplo',
+          atributos: { id: 'titulo-ejemplo' },
+        }),
+        contenidoEjemplo,
+      ]),
     ]);
+
+    if (hayEjercicio) {
+      instruccionesHijos.push(el('section', {
+        clase: 'ejercicio-enunciado',
+        atributos: { 'aria-labelledby': 'titulo-ejercicio-actual' },
+      }, [
+        el('p', {
+          clase: 'ejercicio-indicador',
+          texto: 'Ejercicio ' + (indice + 1) + ' de ' + total,
+        }),
+        el('h2', {
+          clase: 'visualmente-oculta',
+          texto: 'Enunciado del ejercicio',
+          atributos: { id: 'titulo-ejercicio-actual' },
+        }),
+        el('p', { clase: 'ejercicio-texto', texto: ejercicio.enunciado }),
+      ]));
+    }
+
+    var instrucciones = el('section', { clase: 'leccion-instrucciones' }, instruccionesHijos);
+
+    var archivo = curso.archivoEditor || (esPython ? 'script.py' : 'respuesta.txt');
+    var etiquetaEditor = esPython ? 'Editor de código' : 'Editor de respuesta';
+    var placeholder = esPython ? 'Escribe aquí tu línea de Python' : 'Escribe aquí tu respuesta';
+    var textoInicial = '';
+    if (hayEjercicio) {
+      if (resuelto) {
+        textoInicial = typeof ejercicio.respuestaCorrecta === 'string' ? ejercicio.respuestaCorrecta : '';
+      } else {
+        textoInicial = clave && typeof estado.borradores[clave] === 'string' ? estado.borradores[clave] : '';
+      }
+    }
+
+    var ui = {
+      curso: curso,
+      leccion: leccion,
+      ejercicio: hayEjercicio ? ejercicio : null,
+      esPython: esPython,
+      resuelto: resuelto,
+      sinEjercicio: !hayEjercicio,
+    };
+    estado.ui = ui;
+
+    var seccionEditor = crearSeccionEditor(
+      ui, esPython, archivo, etiquetaEditor, placeholder, textoInicial, resuelto, !hayEjercicio
+    );
+    var seccionTerminal = crearSeccionTerminal(esPython);
+    ui.terminalSalida = seccionTerminal.querySelector('.terminal__salida');
+
+    var botonAnterior = el('button', {
+      clase: 'btn btn--ghost practica-nav__btn',
+      texto: '← Anterior',
+      atributos: { type: 'button' },
+    });
+    var botonSiguiente = el('button', {
+      clase: 'btn btn--ghost practica-nav__btn',
+      texto: 'Siguiente →',
+      atributos: { type: 'button' },
+    });
+    if (indice <= 0 || !hayEjercicio) {
+      botonAnterior.disabled = true;
+    }
+    if (indice >= total - 1 || !hayEjercicio) {
+      botonSiguiente.disabled = true;
+    }
+    ui.botonAnterior = botonAnterior;
+    ui.botonSiguiente = botonSiguiente;
+    botonAnterior.addEventListener('click', function () {
+      cambiarEjercicio(estado.ejercicioIndice - 1);
+    });
+    botonSiguiente.addEventListener('click', function () {
+      cambiarEjercicio(estado.ejercicioIndice + 1);
+    });
+
+    var navegacion = el('nav', {
+      clase: 'practica-nav',
+      atributos: { 'aria-label': 'Navegación de ejercicios' },
+    }, [botonAnterior, botonSiguiente]);
+
+    var ide = el('div', { clase: 'ide' }, [seccionEditor, seccionTerminal, navegacion]);
+    var practica = el('section', {
+      clase: 'leccion-practica',
+      atributos: { 'aria-label': 'Editor y terminal' },
+    }, [ide]);
+
+    var layout = el('div', { clase: 'leccion-layout' }, [instrucciones, practica]);
+    var articulo = el('article', { clase: 'leccion-vista' }, [layout]);
 
     contenedor.replaceChildren(articulo);
     document.title = leccion.titulo + ' — Maxcode';
+    refrescarEditor();
+    if (hayEjercicio && resuelto) {
+      if (esPython) {
+        pintarFeedback(mensajes.acierto, 'ok');
+      } else {
+        pintarLineasTerminal([mensajes.acierto], 'ok');
+      }
+    }
+  }
+
+  function renderizarLeccion(curso, leccion) {
+    estado.leccionActual = { curso: curso, leccion: leccion };
+    estado.ejercicioIndice = Logica.indiceEjercicioInicial(
+      curso, leccion, estado.progreso.resueltos
+    );
+    estado.borradores = {};
+    renderizarLeccionActual();
   }
 
   /* ---------- Enrutado y carga ---------- */
@@ -631,6 +1103,8 @@
       }
     }
 
+    estado.leccionActual = null;
+    estado.ui = null;
     renderizarInicio();
     renderizarBarraLateral(null);
   }
