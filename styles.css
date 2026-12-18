@@ -1455,6 +1455,114 @@ main {
 }
 
 /* ============================================================
+   DIÁLOGO DE ATAJOS
+   ============================================================ */
+
+.dialogo {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  overflow-y: auto;
+  border: 2px solid var(--mc-accent);
+  border-radius: 4px;
+  background: #101a38;
+  color: var(--mc-ink);
+  box-shadow: 6px 6px 0 var(--mc-shadow);
+}
+
+.dialogo::backdrop {
+  background: rgba(5, 8, 20, 0.8);
+}
+
+.dialogo__titulo {
+  margin: 0 0 14px;
+  font-family: var(--mc-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.dialogo__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.dialogo__fila {
+  display: grid;
+  grid-template-columns: minmax(130px, 196px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--mc-line);
+  border-radius: 3px;
+  background: #0b1230;
+}
+
+.dialogo__fila dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--mc-accent-dim);
+  font-family: var(--mc-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.dialogo__fila dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dialogo kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--mc-line);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--mc-surface);
+  color: var(--mc-ink);
+  font-family: var(--mc-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dialogo__nota {
+  margin: 0 0 14px;
+  color: var(--mc-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dialogo__pie {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 480px) {
+  .dialogo {
+    padding: 16px;
+  }
+
+  .dialogo__fila {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .dialogo__pie .btn {
+    width: 100%;
+  }
+}
+
+/* ============================================================
    Lección en pantallas estrechas (< 960 px): una columna
    ============================================================ */
 

@@ -184,3 +184,82 @@ test('el CSS define el IDE 40/60, editor con capas, tokens, terminal y responsiv
   assert.match(CSS, /\.feedback--aviso\s*\{/);
   assert.match(CSS, /\.editor__body:focus-within\s*\{/);
 });
+
+test('los atajos del editor están en keydown del textarea e ignoran la composición', () => {
+  assert.match(APP, /textarea\.addEventListener\('keydown', manejarTeclaEditor\)/);
+  assert.match(APP, /function manejarTeclaEditor\(evento\)/);
+  assert.match(APP, /evento\.isComposing/);
+  assert.match(APP, /var ctrlOMeta = evento\.ctrlKey \|\| evento\.metaKey/);
+  assert.match(APP, /Editor\.indentar\(ta\.value, ta\.selectionStart, ta\.selectionEnd\)/);
+  assert.match(APP, /Editor\.desindentar\(ta\.value, ta\.selectionStart, ta\.selectionEnd\)/);
+  assert.match(APP, /Editor\.nuevaLinea\(/);
+  assert.match(APP, /Editor\.alternarComentario\(/);
+  assert.match(APP, /Editor\.moverLineas\(/);
+  assert.match(APP, /Editor\.autoCerrar\(ta\.value, ta\.selectionStart, ta\.selectionEnd, tecla\)/);
+  assert.match(APP, /tecla === 'Tab'/);
+  assert.match(APP, /tecla === 'Enter'/);
+  assert.match(APP, /tecla === 'ArrowUp' \|\| tecla === 'ArrowDown'/);
+  assert.match(APP, /tecla === '\/' \|\| tecla === 'Slash' \|\| evento\.code === 'Slash'/);
+  assert.match(APP, /tecla === '\(' \|\| tecla === '\[' \|\| tecla === '"' \|\| tecla === "'"/);
+  assert.match(APP, /evento\.preventDefault\(\)/);
+  assert.match(APP, /ui\.botonEjecutar\.click\(\)/);
+  assert.match(APP, /ui\.botonComprobar\.click\(\)/);
+  assert.match(APP, /function omitirCierreAutomatico\(ui, caracter\)/);
+  assert.match(APP, /if \(ta\.readOnly\) \{[\s\S]*?if \(esPython && ctrlOMeta && !evento\.altKey && !evento\.shiftKey && tecla === 'Enter'\)/);
+});
+
+test('los botones de acción muestran su atajo y el auto-cierre es coherente', () => {
+  assert.match(APP, /title: 'Ejecutar \(Ctrl\+Enter\)',\s*'aria-label': 'Ejecutar \(Ctrl\+Enter\)',\s*'aria-keyshortcuts': 'Control\+Enter'/);
+  assert.match(APP, /'aria-label': esPython \? 'Comprobar \(Ctrl\+Shift\+Enter\)' : 'Comprobar \(Ctrl\+Enter\)'/);
+  assert.match(APP, /title: 'Reiniciar: borra lo escrito y vuelve al inicio del ejercicio'/);
+  assert.match(APP, /'aria-haspopup': 'dialog', 'aria-controls': 'dialogo-atajos'/);
+  assert.match(APP, /aplicarCambioEditor\(ui, resultado\.texto, resultado\.inicio, resultado\.fin\)/);
+  assert.match(APP, /if \(\(tecla === '"' \|\| tecla === "'"\) && omitirCierreAutomatico\(ui, tecla\)\)/);
+  assert.match(APP, /if \(tecla === '\)' \|\| tecla === '\]'\)/);
+});
+
+test('el diálogo de atajos tiene filas aprobadas, abre con showModal y devuelve el foco', () => {
+  assert.match(HTML, /<dialog id="dialogo-atajos" class="dialogo" aria-labelledby="titulo-atajos">/);
+  for (const fila of [
+    /<kbd>Tab<\/kbd><\/dt>\s*<dd>Sangrar 4 espacios<\/dd>/,
+    /<kbd>Shift\+Tab<\/kbd><\/dt>\s*<dd>Quitar sangría<\/dd>/,
+    /<kbd>Enter<\/kbd><\/dt>\s*<dd>Nueva línea con la misma sangría \(y 4 espacios después de :\)<\/dd>/,
+    /<kbd>Ctrl\+\/<\/kbd><\/dt>\s*<dd>Comentar o descomentar \(Python\)<\/dd>/,
+    /<kbd>Alt\+↑<\/kbd> \/ <kbd>Alt\+↓<\/kbd><\/dt>\s*<dd>Mover la línea o la selección<\/dd>/,
+    /<kbd>Ctrl\+Enter<\/kbd><\/dt>\s*<dd>Ejecutar en Python; comprobar en Lógica<\/dd>/,
+    /<kbd>Ctrl\+Shift\+Enter<\/kbd><\/dt>\s*<dd>Comprobar en Python<\/dd>/,
+    /<kbd>\(<\/kbd> <kbd>\[<\/kbd> <kbd>"<\/kbd> <kbd>'<\/kbd><\/dt>\s*<dd>Cerrar automáticamente la pareja<\/dd>/,
+  ]) {
+    assert.match(HTML, fila);
+  }
+  assert.match(HTML, /<p class="dialogo__nota">En Mac usa Cmd en lugar de Ctrl\.<\/p>/);
+  assert.match(HTML, /<button id="boton-cerrar-atajos" type="button" class="btn btn--primary">Cerrar<\/button>/);
+  assert.match(APP, /function abrirDialogoAtajos\(origen\)/);
+  assert.match(APP, /dialogoAtajos\.showModal\(\)/);
+  assert.match(APP, /dialogoAtajos\.setAttribute\('open', ''\)/);
+  assert.match(APP, /addEventListener\('close', devolverFocoDialogo\)/);
+  assert.match(APP, /function devolverFocoDialogo\(\)/);
+  assert.match(APP, /destino\.focus\(\)/);
+  assert.match(APP, /abrirDialogoAtajos\(botonAtajos\)/);
+  assert.match(APP, /botonCerrarAtajos\.addEventListener\('click', cerrarDialogoAtajos\)/);
+  assert.match(CSS, /\.dialogo\s*\{/);
+  assert.match(CSS, /\.dialogo::backdrop\s*\{/);
+  assert.match(CSS, /\.dialogo__fila\s*\{/);
+  assert.match(CSS, /\.dialogo kbd\s*\{/);
+});
+
+test('Reiniciar pide confirmación, vuelve al texto estable y no toca el progreso', () => {
+  assert.match(APP, /botonReiniciar\.addEventListener\('click', reiniciarEjercicioActual\)/);
+  assert.match(APP, /function reiniciarEjercicioActual\(\)/);
+  assert.match(APP, /window\.confirm\('¿Borrar lo que escribiste\? Tu progreso no cambia\.'\)/);
+  assert.match(APP, /ui\.textoEstable = textoInicial/);
+  assert.match(APP, /ui\.botonReiniciar\.disabled = ui\.resuelto \|\| texto\.trim\(\) === ''/);
+  assert.match(APP, /reiniciarTerminal\(\)/);
+  assert.match(APP, /limpiarFeedback\(\)/);
+  assert.match(APP, /ui\.textarea\.focus\(\)/);
+  const inicio = APP.indexOf('function reiniciarEjercicioActual()');
+  const fin = APP.indexOf('function crearSeccionEditor(', inicio);
+  const bloque = APP.slice(inicio, fin);
+  assert.ok(inicio > -1 && fin > inicio);
+  assert.doesNotMatch(bloque, /guardarProgreso|agregarResuelto|localStorage/);
+});

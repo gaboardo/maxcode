@@ -13,6 +13,8 @@
   var botonCursos = null;
   var mqEscritorio = null;
   var drawerAbierto = false;
+  var dialogoAtajos = null;
+  var origenDialogoAtajos = null;
 
   var estado = {
     contenido: null,
@@ -670,6 +672,258 @@
     resolverEjercicioActual(mensajes.acierto);
   }
 
+  /* ---------- Atajos del editor, diálogo y reinicio ---------- */
+
+  function abrirDialogoAtajos(origen) {
+    if (!dialogoAtajos || dialogoAtajos.open) {
+      return;
+    }
+    origenDialogoAtajos = origen || null;
+    if (typeof dialogoAtajos.showModal === 'function') {
+      dialogoAtajos.showModal();
+    } else {
+      dialogoAtajos.setAttribute('open', '');
+    }
+  }
+
+  function devolverFocoDialogo() {
+    if (dialogoAtajos && dialogoAtajos.open) {
+      return;
+    }
+    var destino = origenDialogoAtajos;
+    origenDialogoAtajos = null;
+    if (destino && destino.isConnected && !destino.disabled) {
+      destino.focus();
+    } else if (estado.ui && estado.ui.botonAtajos && estado.ui.botonAtajos.isConnected) {
+      estado.ui.botonAtajos.focus();
+    }
+  }
+
+  function cerrarDialogoAtajos() {
+    if (!dialogoAtajos) {
+      return;
+    }
+    if (typeof dialogoAtajos.close === 'function' && dialogoAtajos.open) {
+      dialogoAtajos.close();
+    } else {
+      dialogoAtajos.removeAttribute('open');
+    }
+    devolverFocoDialogo();
+  }
+
+  function textoAyudaTerminal(esPython) {
+    return esPython
+      ? 'Pulsa ▶ Ejecutar para ver la salida de tu código.'
+      : 'Pulsa Comprobar para ver el resultado de tu respuesta.';
+  }
+
+  function limpiarFeedback() {
+    var ui = estado.ui;
+    if (!ui || !ui.feedback) {
+      return;
+    }
+    ui.feedback.className = 'feedback';
+    ui.feedback.replaceChildren();
+  }
+
+  function reiniciarTerminal() {
+    var ui = estado.ui;
+    if (!ui || !ui.terminalSalida) {
+      return;
+    }
+    ui.terminalSalida.className = 'terminal__salida';
+    ui.terminalSalida.textContent = textoAyudaTerminal(ui.esPython);
+    ui.terminalSalida.scrollTop = 0;
+  }
+
+  function actualizarBotonReiniciar(ui, texto) {
+    if (ui.botonReiniciar && !ui.sinEjercicio) {
+      ui.botonReiniciar.disabled = ui.resuelto || texto.trim() === '';
+    }
+  }
+
+  function aplicarCambioEditor(ui, texto, inicio, fin) {
+    if (!ui || !ui.textarea) {
+      return;
+    }
+    ui.textarea.value = texto;
+    if (typeof inicio === 'number' && typeof fin === 'number') {
+      ui.textarea.setSelectionRange(inicio, fin);
+    }
+    guardarBorradorActual();
+    ui.textarea.removeAttribute('aria-invalid');
+    if (ui.capaCodigo) {
+      ui.capaCodigo.replaceChildren(crearFragmentoTokensPython(texto));
+    }
+    actualizarNumerosEditor();
+    sincronizarScrollEditor();
+    actualizarBotonReiniciar(ui, texto);
+  }
+
+  function aplicarResultadoEditor(ui, resultado) {
+    if (!resultado) {
+      return;
+    }
+    aplicarCambioEditor(ui, resultado.texto, resultado.inicio, resultado.fin);
+  }
+
+  function omitirCierreAutomatico(ui, caracter) {
+    var ta = ui.textarea;
+    if (ta.selectionStart !== ta.selectionEnd) {
+      return false;
+    }
+    if (ta.value.charAt(ta.selectionStart) !== caracter) {
+      return false;
+    }
+    ta.setSelectionRange(ta.selectionStart + 1, ta.selectionStart + 1);
+    sincronizarScrollEditor();
+    return true;
+  }
+
+  function manejarTeclaEditor(evento) {
+    var ui = estado.ui;
+    if (!ui || !ui.textarea || !ui.ejercicio || evento.isComposing) {
+      return;
+    }
+    var ta = ui.textarea;
+    var tecla = evento.key;
+    var ctrlOMeta = evento.ctrlKey || evento.metaKey;
+    var esPython = ui.esPython;
+
+    if (ta.readOnly) {
+      if (esPython && ctrlOMeta && !evento.altKey && !evento.shiftKey && tecla === 'Enter') {
+        evento.preventDefault();
+        if (ui.botonEjecutar && !ui.botonEjecutar.disabled) {
+          ui.botonEjecutar.click();
+        }
+      }
+      return;
+    }
+    if (ui.sinEjercicio) {
+      return;
+    }
+
+    if (ctrlOMeta && !evento.altKey) {
+      if (tecla === 'Enter') {
+        if (evento.shiftKey) {
+          if (!esPython) {
+            return;
+          }
+          evento.preventDefault();
+          if (ui.botonComprobar && !ui.botonComprobar.disabled) {
+            ui.botonComprobar.click();
+          }
+          return;
+        }
+        evento.preventDefault();
+        if (esPython) {
+          if (ui.botonEjecutar && !ui.botonEjecutar.disabled) {
+            ui.botonEjecutar.click();
+          }
+        } else if (ui.botonComprobar && !ui.botonComprobar.disabled) {
+          ui.botonComprobar.click();
+        }
+        return;
+      }
+      if (esPython && (tecla === '/' || tecla === 'Slash' || evento.code === 'Slash')) {
+        evento.preventDefault();
+        aplicarResultadoEditor(
+          ui,
+          Editor.alternarComentario(ta.value, ta.selectionStart, ta.selectionEnd)
+        );
+      }
+      return;
+    }
+
+    if (evento.altKey && !evento.shiftKey && (tecla === 'ArrowUp' || tecla === 'ArrowDown')) {
+      evento.preventDefault();
+      aplicarResultadoEditor(
+        ui,
+        Editor.moverLineas(
+          ta.value,
+          ta.selectionStart,
+          ta.selectionEnd,
+          tecla === 'ArrowUp' ? -1 : 1
+        )
+      );
+      return;
+    }
+
+    if (tecla === 'Tab' && !evento.altKey) {
+      evento.preventDefault();
+      aplicarResultadoEditor(
+        ui,
+        evento.shiftKey
+          ? Editor.desindentar(ta.value, ta.selectionStart, ta.selectionEnd)
+          : Editor.indentar(ta.value, ta.selectionStart, ta.selectionEnd)
+      );
+      return;
+    }
+
+    if (tecla === 'Enter' && !evento.altKey && !evento.shiftKey) {
+      evento.preventDefault();
+      aplicarResultadoEditor(
+        ui,
+        Editor.nuevaLinea(ta.value, ta.selectionStart, ta.selectionEnd)
+      );
+      return;
+    }
+
+    if (!evento.altKey) {
+      if (tecla === ')' || tecla === ']') {
+        if (omitirCierreAutomatico(ui, tecla)) {
+          evento.preventDefault();
+        }
+        return;
+      }
+      if (tecla === '(' || tecla === '[' || tecla === '"' || tecla === "'") {
+        if ((tecla === '"' || tecla === "'") && omitirCierreAutomatico(ui, tecla)) {
+          evento.preventDefault();
+          return;
+        }
+        var resultado = Editor.autoCerrar(ta.value, ta.selectionStart, ta.selectionEnd, tecla);
+        if (resultado) {
+          evento.preventDefault();
+          aplicarResultadoEditor(ui, resultado);
+        }
+      }
+    }
+  }
+
+  function reiniciarEjercicioActual() {
+    var ui = estado.ui;
+    if (!ui || !ui.ejercicio || ui.resuelto) {
+      return;
+    }
+    if (ui.textarea.value.trim() !== '' &&
+        !window.confirm('¿Borrar lo que escribiste? Tu progreso no cambia.')) {
+      return;
+    }
+    var texto = typeof ui.textoEstable === 'string' ? ui.textoEstable : '';
+    var clave = claveDeEjercicio(ui.curso, ui.leccion, ui.ejercicio);
+    if (clave) {
+      if (texto === '') {
+        delete estado.borradores[clave];
+      } else {
+        estado.borradores[clave] = texto;
+      }
+    }
+    ui.textarea.value = texto;
+    ui.textarea.removeAttribute('aria-invalid');
+    ui.textarea.focus();
+    ui.textarea.setSelectionRange(texto.length, texto.length);
+    ui.textarea.scrollTop = 0;
+    ui.textarea.scrollLeft = 0;
+    if (ui.capaCodigo) {
+      ui.capaCodigo.replaceChildren(crearFragmentoTokensPython(texto));
+    }
+    actualizarNumerosEditor();
+    sincronizarScrollEditor();
+    actualizarBotonReiniciar(ui, texto);
+    reiniciarTerminal();
+    limpiarFeedback();
+  }
+
   function crearSeccionEditor(ui, esPython, archivo, etiqueta, placeholder, textoInicial, resuelto, sinEjercicio) {
     var chip = el('span', {
       clase: 'editor__chip' + (resuelto ? ' editor__chip--resuelto' : ''),
@@ -736,6 +990,7 @@
         atributos: {
           type: 'button',
           title: 'Ejecutar (Ctrl+Enter)',
+          'aria-label': 'Ejecutar (Ctrl+Enter)',
           'aria-keyshortcuts': 'Control+Enter',
         },
       });
@@ -746,6 +1001,7 @@
       atributos: {
         type: 'button',
         title: esPython ? 'Comprobar (Ctrl+Shift+Enter)' : 'Comprobar (Ctrl+Enter)',
+        'aria-label': esPython ? 'Comprobar (Ctrl+Shift+Enter)' : 'Comprobar (Ctrl+Enter)',
         'aria-keyshortcuts': esPython ? 'Control+Shift+Enter' : 'Control+Enter',
       },
     });
@@ -760,7 +1016,7 @@
     var botonAtajos = el('button', {
       clase: 'btn btn--ghost btn--accion',
       texto: 'Atajos',
-      atributos: { type: 'button', 'aria-haspopup': 'dialog' },
+      atributos: { type: 'button', 'aria-haspopup': 'dialog', 'aria-controls': 'dialogo-atajos' },
     });
 
     if (resuelto || sinEjercicio) {
@@ -809,6 +1065,7 @@
     ui.botonComprobar = botonComprobar;
     ui.botonReiniciar = botonReiniciar;
     ui.botonAtajos = botonAtajos;
+    ui.textoEstable = textoInicial;
 
     if (sinEjercicio) {
       return seccion;
@@ -818,6 +1075,10 @@
       botonEjecutar.addEventListener('click', ejecutarPythonActual);
     }
     botonComprobar.addEventListener('click', comprobarActual);
+    botonReiniciar.addEventListener('click', reiniciarEjercicioActual);
+    botonAtajos.addEventListener('click', function () {
+      abrirDialogoAtajos(botonAtajos);
+    });
 
     textarea.addEventListener('input', function () {
       var actual = estado.ui;
@@ -834,11 +1095,10 @@
       }
       actualizarNumerosEditor();
       actualizarLineaActivaEditor();
-      if (actual.botonReiniciar) {
-        actual.botonReiniciar.disabled = textarea.value.trim() === '';
-      }
+      actualizarBotonReiniciar(actual, textarea.value);
     });
     textarea.addEventListener('scroll', sincronizarScrollEditor);
+    textarea.addEventListener('keydown', manejarTeclaEditor);
     textarea.addEventListener('keyup', actualizarLineaActivaEditor);
     textarea.addEventListener('click', actualizarLineaActivaEditor);
     textarea.addEventListener('focus', actualizarLineaActivaEditor);
@@ -851,9 +1111,7 @@
       clase: 'terminal__salida',
       atributos: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
     });
-    salida.textContent = esPython
-      ? 'Pulsa ▶ Ejecutar para ver la salida de tu código.'
-      : 'Pulsa Comprobar para ver el resultado de tu respuesta.';
+    salida.textContent = textoAyudaTerminal(esPython);
     var head = el('div', { clase: 'terminal__head' }, [
       el('h2', {
         clase: 'terminal__titulo',
@@ -1181,6 +1439,14 @@
         cerrarDrawer(true);
       });
     }
+    dialogoAtajos = document.getElementById('dialogo-atajos');
+    if (dialogoAtajos) {
+      dialogoAtajos.addEventListener('close', devolverFocoDialogo);
+    }
+    var botonCerrarAtajos = document.getElementById('boton-cerrar-atajos');
+    if (botonCerrarAtajos) {
+      botonCerrarAtajos.addEventListener('click', cerrarDialogoAtajos);
+    }
     if (barraLateral) {
       barraLateral.addEventListener('click', function (evento) {
         var objetivo = evento.target;
@@ -1203,6 +1469,10 @@
     document.addEventListener('keydown', function (evento) {
       if (evento.key === 'Escape' && drawerAbierto) {
         cerrarDrawer(true);
+      }
+      if (evento.key === 'Escape' && dialogoAtajos && dialogoAtajos.open &&
+          typeof dialogoAtajos.showModal !== 'function') {
+        cerrarDialogoAtajos();
       }
     });
     if (mqEscritorio) {
