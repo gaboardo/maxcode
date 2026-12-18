@@ -2,6 +2,8 @@
 
 Estado: implementada (aprobada el 17/12/2026; validada el 17/12/2026)
 
+> **Nota de sustitución (18/12/2026):** la experiencia de interfaz de esta spec (inicio con la lista de lecciones, lección con los ejercicios simultáneos en campos de texto y el RNF-3 de «no se ejecuta código del usuario») queda sustituida por la [spec 003](../003-editor-y-navegacion/spec.md), que añade barra lateral fija, inicio compacto, lección tipo editor con terminal y un intérprete Python propio aislado (principio 7 de la constitución enmendado). Siguen vigentes el contenido aprobado, las reglas de comparación, el progreso en `localStorage`, las rutas y el funcionamiento sin conexión.
+
 ## Contexto y objetivo
 
 Página web para que una persona que empieza desde cero aprenda a programar practicando unos minutos al día. Cada lección es corta: explicación breve, ejemplo y ejercicios que se corrigen solos. El avance queda guardado en el navegador para que el usuario vea cuánto lleva.

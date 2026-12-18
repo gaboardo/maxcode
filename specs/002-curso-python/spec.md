@@ -2,6 +2,8 @@
 
 Estado: aprobada por el autor (18/12/2026)
 
+> **Nota de sustitución (18/12/2026):** la experiencia de interfaz de esta spec (tarjetas de cursos apiladas con listas de lecciones, ejercicios simultáneos y la exclusión de ejecutar Python) queda sustituida por la [spec 003](../003-editor-y-navegacion/spec.md): barra lateral fija, inicio compacto con tarjetas resumen, lección tipo editor con un ejercicio a la vez, terminal e intérprete Python propio aislado («Ejecutar»). Siguen vigentes el contenido aprobado (`contenido-python.md`), la regla `codigo`, las claves y el guardado de progreso, las rutas y el funcionamiento sin conexión; los metadatos técnicos de ejecución se añaden en la spec 003.
+
 ## Contexto y objetivo
 
 El proyecto Maxcode ya cumple la spec 001 (curso de lógica sin lenguaje concreto, publicado y validado). Esta segunda especificación añade el **primer curso de un lenguaje real: Python**, para que quien terminó el curso de lógica dé el paso natural a la sintaxis que se escribe en un editor como VS Code.

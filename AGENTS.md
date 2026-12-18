@@ -5,7 +5,8 @@ Página web estática para principiantes: lecciones cortas, ejercicios autocorre
 ## Lectura obligatoria antes de trabajar
 
 - `docs/constitution.md` — principios innegociables.
-- `specs/001-lecciones-cortas/spec.md` — especificación vigente (estado: aprobada).
+- `specs/001-lecciones-cortas/spec.md` — especificación vigente (estado: implementada; interfaz sustituida por la spec 003).
+- `specs/003-editor-y-navegacion/spec.md` — spec vigente de interfaz (aprobada el 18/12/2026).
 - `MEMORY.md` — estado, decisiones y siguiente paso.
 
 ## Forma de trabajar (SDD)
@@ -24,7 +25,7 @@ Página web estática para principiantes: lecciones cortas, ejercicios autocorre
 - Sin servidor, sin base de datos y sin cuentas de usuario.
 - Contenido de lecciones en un archivo JSON separado de la lógica.
 - Lógica de corrección y progreso en funciones puras, separada de la interfaz y probable con `node --test`.
-- La página no ejecuta código del usuario: solo compara la respuesta con la correcta.
+- La corrección compara la respuesta con la correcta según su regla; la ejecución de Python es opcional («Ejecutar») y corre en un intérprete propio aislado, sin `eval`, `new Function`, librerías ni red (principio 7 enmendado, spec 003).
 - Textos en español; interfaz adaptable a celular y computadora.
 - No reutilizar código, diseño ni textos de `clon-app` (beta) ni de Codedex.
 

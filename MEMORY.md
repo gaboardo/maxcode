@@ -5,41 +5,43 @@
 - **Implementación completada** (tareas T1–T10 aprobadas y terminadas el 17/12/2026). `node --test`: **39/39 en verde**. La spec 001 queda **implementada** y los CA-1 a CA-10 verificados (evidencia en `docs/pruebas.md`). **Publicado:** repositorio público <https://github.com/gaboardo/maxcode> y sitio en GitHub Pages <https://gaboardo.github.io/maxcode/> (verificado por HTTPS y en pestaña nueva: inicio, service worker, lección 1 completada y progreso persistente).
 - **Fase 4 — Rediseño visual Arcade completada** (aprobada el 17/12/2026 tras laboratorio de diseño). Tareas T11–T12 completadas y publicadas en `maxcode-1.1.0`.
 - **Spec 002 — Curso «Python básico»**: T13–T15 completadas; T16 ejecutada en local (caché `maxcode-1.2.0`, documentación, verificación offline y commit local en `main`) y **pendiente solo de `push`/publicación** por indicación del autor. `node --test`: **53/53 en verde**. Contenido, plan y tareas aprobados; CA-11 a CA-15 verificados y CA-16 verificado en local (publicación pendiente).
+- **Spec 003 — Experiencia tipo editor** (18/12/2026): **spec, plan, tareas T17–T24 y textos nuevos aprobados** por el autor, incluida la enmienda del principio 7 de la constitución (ejecución aislada con intérprete propio, sin `eval`). Incluye barra lateral fija/drawer, inicio compacto, lección con un ejercicio a la vez, editor con resaltado y atajos, terminal e intérprete Python propio, y caché `maxcode-1.3.0`. En implementación (orden T17 → T24).
 
 ## Estado
 
 - Idea recibida en versión resumida y versión detallada.
-- Documentos: `docs/constitution.md` (aprobada), `especificacion.md` (aprobada), `specs/001-lecciones-cortas/spec.md` (implementada y validada), `specs/001-lecciones-cortas/contenido.md` (aprobado), `specs/001-lecciones-cortas/plan.md` (aprobado), `specs/001-lecciones-cortas/tasks.md` (T1–T12 completadas), `specs/002-curso-python/spec.md` (aprobada), `specs/002-curso-python/contenido-python.md` (aprobado), `specs/002-curso-python/plan.md` (aprobado e implementado), `specs/002-curso-python/tasks.md` (T13–T15 completadas; T16 pendiente solo de publicación), `docs/pruebas.md` (pruebas automáticas y funcionales T1–T16; CA-1 a CA-16), `README.md`, `.nojekyll`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`.
+- Documentos: `docs/constitution.md` (aprobada; principio 7 enmendado el 18/12/2026), `especificacion.md` (aprobada), `specs/001-lecciones-cortas/spec.md` (implementada y validada; interfaz sustituida por la spec 003), `specs/001-lecciones-cortas/contenido.md` (aprobado), `specs/001-lecciones-cortas/plan.md` (aprobado), `specs/001-lecciones-cortas/tasks.md` (T1–T12 completadas), `specs/002-curso-python/spec.md` (aprobada; interfaz y ejecución sustituidas por la spec 003), `specs/002-curso-python/contenido-python.md` (aprobado), `specs/002-curso-python/plan.md` (aprobado e implementado), `specs/002-curso-python/tasks.md` (T13–T15 completadas; T16 pendiente solo de publicación), `specs/003-editor-y-navegacion/spec.md` (aprobada), `specs/003-editor-y-navegacion/plan.md` (aprobado), `specs/003-editor-y-navegacion/tasks.md` (T17–T24 aprobadas, en implementación), `docs/pruebas.md` (pruebas automáticas y funcionales T1–T16; CA-1 a CA-16), `README.md`, `.nojekyll`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`.
 - Beta de referencia: `C:\Users\Gab\Desktop\de opencode\clon-app` (solo inspiración de pantallas y flujos; no se reutiliza nada).
 - Carpeta local del proyecto convertida en repositorio Git: `C:\Users\Gab\Desktop\de opencode\clase ip\proyecto-final` (rama `main`, remoto `origin` → `https://github.com/gaboardo/maxcode.git`).
 
 ## Decisiones confirmadas
 
 - **Nombre:** Maxcode. **Estilo visual v1:** **Arcade** (inspirado en cultura 8-bit/retro-gaming, acentos pixel, paleta de alto contraste; aprobado tras laboratorio de diseño en Fase 4).
-- **Lenguajes que se enseñan:** curso «Lógica de programación» sin lenguaje concreto (8 lecciones) y curso «Python básico» con sintaxis real de Python (10 lecciones). La página no ejecuta el código.
+- **Lenguajes que se enseñan:** curso «Lógica de programación» sin lenguaje concreto (8 lecciones) y curso «Python básico» con sintaxis real de Python (10 lecciones). La corrección compara la respuesta con la correcta; la ejecución de Python es opcional («Ejecutar») y usa un intérprete propio aislado (spec 003, principio 7 enmendado).
+- **Experiencia 003 (18/12/2026):** barra lateral fija con cursos y lecciones (drawer en móvil), inicio compacto con tarjetas resumen, lección tipo IDE con un ejercicio a la vez, editor con números de línea/resaltado/atajos, terminal e intérprete Python propio; el contenido aprobado, las reglas, las claves de progreso y las rutas no cambian.
 - **Textos de cabecera (18/12/2026):** título y meta description mencionan «lógica de programación y Python»; el lead del hero dice «Aprende lógica de programación y Python en lecciones cortas. Sin instalar nada.»; el kicker es genérico («Tu ruta de aprendizaje»).
 - **Racha de días:** fuera de la primera versión; queda como trabajo futuro en el README.
 - **Comparación de respuestas:** regla **por ejercicio** (cada ejercicio del JSON indica la suya). Catálogo aprobado: `texto`, `expresion`, `numero`, `codigo`.
 - **Regla `codigo` (Python):** recorta extremos; fuera de comillas ignora espacios alrededor de operadores y signos; dentro de comillas no toca nada; sensible a mayúsculas; ejercicios de una línea.
-- **Curso Python:** «Python básico», 10 lecciones × 3 ejercicios (30), ids de lección `py-…`, comillas dobles en las respuestas; navegación con tarjetas de cursos apiladas y avance global en el hero.
+- **Curso Python:** «Python básico», 10 lecciones × 3 ejercicios (30), ids de lección `py-…`, comillas dobles en las respuestas; la navegación y presentación vigentes son las de la spec 003 (barra lateral e inicio compacto).
 - **Contenido:** curso «Lógica de programación» con 8 lecciones × 3 ejercicios (24 ejercicios) en `specs/001-lecciones-cortas/contenido.md`, aprobado por el autor; mensajes aprobados. Tareas T1–T10 aprobadas en `tasks.md`.
 - **Alcance:** multi-curso; la versión actual incluye dos cursos (`logica` y `python`). Otros lenguajes quedan como trabajo futuro (se agregarían como JSON).
 - HTML, CSS y JavaScript puros; sin frameworks, librerías ni recursos externos.
 - Sin servidor, sin base de datos ni cuentas de usuario.
 - Progreso guardado en localStorage.
 - Contenido de lecciones en JSON separado de la lógica; lógica separada de la interfaz.
-- No se ejecuta el código del usuario; solo se compara con la respuesta correcta.
+- No se ejecuta el código del usuario con `eval`/`new Function`: la corrección compara con la respuesta correcta; el intérprete Python propio y aislado solo se usa con «Ejecutar» (principio 7 enmendado).
 - Español; diseño responsive; publicación en local o GitHub Pages con README y especificación.
 
 ## Pendientes (no inventar)
 
 - **Publicación (hecha en T10):** repositorio público <https://github.com/gaboardo/maxcode> (rama `main`, GitHub Pages desde `/` con `.nojekyll`) y sitio <https://gaboardo.github.io/maxcode/>.
-- **Pendientes de entrega:** grabar el video de 2–3 minutos (rostro tipo presentación a cliente) y redactar el informe PDF de 5–6 páginas sin contar portada ni anexos (portada con curso, NRC, título, docente, estudiante y periodo; 4 apartados: idea/alcance, construcción/funcionamiento + pruebas + skills/MCP/herramientas, aprendizaje + aporte IA, enlaces; incluir enlace o archivo del video). No hay tareas de código pendientes.
+- **Pendientes de entrega:** grabar el video de 2–3 minutos (rostro tipo presentación a cliente) y redactar el informe PDF de 5–6 páginas sin contar portada ni anexos (portada con curso, NRC, título, docente, estudiante y periodo; 4 apartados: idea/alcance, construcción/funcionamiento + pruebas + skills/MCP/herramientas, aprendizaje + aporte IA, enlaces; incluir enlace o archivo del video). Quedan además T16 (publicación de la 1.2.0) y T17–T24 (spec 003), ambas pendientes de autorización del autor.
 
 ## Próximo paso
 
-- **T16 ejecutada en local** (18/12/2026): `sw.js` en `maxcode-1.2.0` (13 archivos en caché), título/meta/lead actualizados a lógica y Python, `README.md`, `docs/pruebas.md` (T13–T16 y CA-11 a CA-16) y `docs` de spec 002 actualizados; `tests/interfaz.test.js` con 7 pruebas; verificación offline local con el servidor detenido (inicio y `py-print/1.1` desde caché, consola limpia); `node --test` → **53/53**; commit local en `main`. **Siguiente:** revisar y, cuando el autor lo pida, `git push` a `main` y verificar GitHub Pages (CA-16 publicado).
-- Al publicar: preparar la entrega final (informe PDF y video).
+- **Spec 003 aprobada** (18/12/2026): revisar y aprobar `specs/003-editor-y-navegacion/plan.md` y `tasks.md` (T17–T24), incluidos los textos nuevos de la sección 7 y el catálogo de errores del intérprete. Tras la aprobación, implementar T17 (intérprete Python puro con tests primero) y continuar una tarea por vez.
+- **Publicación pendiente:** T16 de la spec 002 (caché `maxcode-1.2.0`) y, cuando el autor lo autorice, la versión 1.3.0 de la spec 003; después, verificar GitHub Pages y preparar la entrega final (informe PDF y video).
 
 ## Implementación
 
