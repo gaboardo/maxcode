@@ -1,6 +1,6 @@
 # Registro de pruebas — Maxcode
 
-> Evidencia de las pruebas ejecutadas después de cada tarea (fecha: 17/12/2026).
+> Evidencia de las pruebas ejecutadas después de cada tarea (fechas: 17–18/12/2026).
 > Pruebas automáticas: `node --test` desde la raíz del proyecto. Pruebas funcionales: navegador con servidor estático local (`python -m http.server 4173 --bind 127.0.0.1`).
 
 ## Pruebas automáticas (`node --test`)
@@ -12,6 +12,10 @@
 | T3 | `tests/logica.test.js` | `claveEjercicio`, `crearProgresoVacio`, `normalizarProgreso`, `agregarResuelto`, `estaResuelto`, `calcularLeccionCompletada`, `calcularProgresoCurso` (0 %, 13 %, 38 %, 50 %, 100 %, curso vacío), `buscarLeccionPorId`, `parsearHash`; dos cursos con ids locales repetidos no mezclan progreso. | 12/12 en verde (antes en rojo: funciones inexistentes). Total acumulado: 26/26. |
 | T4 | `tests/almacen.test.js` | Clave `maxcode_progreso_v1`; guardar normalizado; leer y devolver copia; ausencia de datos, JSON inválido, `getItem`/`setItem` que lanzan, storage ausente o inválido; `localStorage` global del navegador y acceso bloqueado. | 8/8 en verde (antes en rojo por ausencia de `js/almacen.js`). Total acumulado: 34/34. |
 | T9 | `tests/sw.test.js` | `install` cachea `./` y los 6 archivos locales necesarios y todos existen en disco; `activate` borra cachés antiguas, conserva la actual y llama a `clients.claim()`; `fetch` responde desde caché si coincide, recurre a la red si no está cacheado e ignora peticiones no `GET` o de otro origen; `js/app.js` registra `sw.js` solo si hay soporte y con `.catch`. | 5/5 en verde. Total acumulado: 39/39. |
+| T13 | `tests/logica.test.js` | `normalizarCodigo` (recorte de extremos, colapso de espacios fuera de strings, interior de `"…"`/`'…'` intacto con escapes, mayúsculas sensibles, no-strings → `''`), `compararRespuesta` con regla `codigo` (variantes de espacios válidas; mayúsculas, contenido o comillas distintas inválidas) y `evaluarRespuesta` con `codigo` (vacío → `'vacio'`, correcto, incorrecto). Escritas antes del código. | 3 pruebas nuevas; total 42/42 en verde. |
+| T14 | `tests/contenido.test.js` | Dos cursos en `contenido.json`: `logica` (8 lecciones/24 ejercicios) y `python` (10 lecciones/30 ejercicios, 54 en total); textos exactos contra `contenido.md` y `contenido-python.md`; todos los ejercicios de Python con `comparacion: "codigo"`; `descripcion` no vacía en cada lección de Python; ids de lección únicos. Curso de lógica intacto. | 44/44 en verde. |
+| T15 | `tests/logica.test.js`, `tests/interfaz.test.js` | `calcularProgresoGlobal` (1/18 → 6 %, 6/18 → 33 %, listas vacías o inválidas → 0 %); 5 pruebas estáticas de regresión de la interfaz (formulario con `submit`, aviso de lección y contador, ids de paneles, tarjetas y avance global, bloque `<pre>` multilínea). | 51/51 en verde. |
+| T16 | `tests/interfaz.test.js`, `tests/sw.test.js` | Título de `index.html` y `TITULO_INICIO` mencionan lógica y Python; lead del hero menciona ambos; kicker genérico; `sw.js` con `CACHE = 'maxcode-1.2.0'`; pruebas del service worker (caché, limpieza, fetch y registro) siguen en verde. | 53/53 en verde. |
 
 ## Pruebas funcionales en el navegador
 
@@ -71,4 +75,39 @@ Revisión final contra `specs/001-lecciones-cortas/spec.md`: RF-1 a RF-13, RNF-1
 - Durante el rediseño se siguió el flujo SDD: primero se actualizaron `spec.md`, `plan.md` y `tasks.md`, luego el código, y al final se re-ejecutaron las pruebas (`node --test` 39/39) para no romper lo que ya funcionaba.
 - `MEMORY.md` registró las tareas T11–T12 y las decisiones (paleta Arcade, versionado semántico `maxcode-1.1.0`).
 - **Lección aprendida:** cualquier cambio en archivos cacheados exige renombrar `CACHE` en `sw.js`; si no se renombra, los navegadores que ya visitaron el sitio siguen sirviendo la versión antigua desde la caché del service worker.
+
+## Curso «Python básico» y regla `codigo` (spec 002, T13–T16)
+
+### Pruebas funcionales en navegador (T15, 18/12/2026)
+
+Servidor estático local (`python -m http.server 8765 --bind 127.0.0.1`) sobre `http://127.0.0.1:8765/`. Consola limpia en todo el recorrido.
+
+| Qué se probó | Resultado obtenido |
+| --- | --- |
+| Inicio con `localStorage` vacío. | **Cumple.** Dos tarjetas apiladas: «Lógica de programación» (8 lecciones, 0 %) y «Python básico» (10 lecciones, 0 %); hero con kicker «Tu ruta de aprendizaje», «0 de 18 lecciones completadas» y barra global en 0 %. Cada tarjeta con su barra propia (`aria-label="Avance de <curso>"`). |
+| Lección `py-print` (Python 1): etiqueta, descripción, ejemplo multilínea y 3 ejercicios. | **Cumple.** Etiqueta «Python básico · Lección 1 de 10»; descripción visible; ejemplo en `<pre class="panel__codigo">` con `white-space: pre-wrap`; 3 formularios. Ejercicio 1.1: `Print("Hola")` → error + pista (mayúscula); `print( "Hola" )` → «¡Correcto! Muy bien.», `Resuelto ✓`, campo y botón deshabilitados, clave `python/py-print/1.1`. Ejercicio 1.2: `print('Python')` → error + pista (comillas simples); `print("Python")` → resuelto, clave `python/py-print/1.2`. Ejercicio 1.3: vacío → «Escribe una respuesta antes de comprobar.» (`aria-invalid="true"`); `print(  "Hola Mundo"  )` → resuelto, clave `python/py-print/1.3`. Chip «3 de 3 resueltos» y aviso «Lección completada ✓» (`role="status"`). |
+| Persistencia y avance independiente. | **Cumple.** Tras recargar se conservan los 3 ejercicios resueltos y deshabilitados. En inicio: «Lógica de programación» 0 % · 0 de 8; «Python básico» 10 % · 1 de 10 (barra 10); hero «1 de 18 lecciones completadas» ≈ 6 %. Al completar `algoritmos` (`  b c a  `, `14.0`, `12`): lógica 13 % · 1 de 8 (barra 13), Python sigue en 10 % · 1 de 10, hero «2 de 18» ≈ 11 %. `localStorage['maxcode_progreso_v1']` con las claves `python/py-print/1.1…1.3` y `logica/algoritmos/1.1…1.3`. |
+| Lección de lógica (`#/leccion/algoritmos`). | **Cumple.** Sin párrafo `.leccion-cabecera__descripcion`; ejemplo de una línea en `<p>`; 3 formularios; paneles con ids `titulo-explicacion` y `titulo-ejemplo` resueltos por sus `aria-labelledby`. |
+| Responsive y consola. | **Cumple.** A 375×812 y 320×640 (emulación móvil): `scrollWidth == clientWidth` (375 y 320), sin elementos desbordados, hero y lista de lecciones en una columna; ejemplo multilínea en `<pre>` sin desborde (`pre-wrap`). Consola sin errores. |
+| Regresiones de T11 detectadas con clics reales y corregidas. | **Cumple.** (1) Los ejercicios eran `<div class="ejercicio">` con listener `submit`: ni el botón ni Enter hacían nada; restaurado `<form novalidate>` como en la v1. (2) Faltaba `.leccion-cabecera__estado`: restaurado con `role="status"` y estilo. (3) `aria-labelledby` de los paneles apuntaba a ids inexistentes: añadidos `titulo-explicacion` y `titulo-ejemplo`. (4) El chip de ejercicios resueltos no se actualizaba: ahora es en vivo. Regresión estática en `tests/interfaz.test.js`. |
+
+### T16 — Caché `maxcode-1.2.0`, verificación offline y commit local
+
+- **Caché:** `sw.js` con `CACHE = 'maxcode-1.2.0'`; tras la primera visita la caché contiene 13 entradas (`/`, `/index.html`, `/fuentes.css`, `/styles.css`, `/contenido.json`, las 5 fuentes WOFF2 y `/js/logica.js`, `/js/almacen.js`, `/js/app.js`); la caché antigua `maxcode-1.1.0` se elimina al activarse.
+- **Service worker:** estado `activated`, `scope` `http://127.0.0.1:8765/`, controlador `http://127.0.0.1:8765/sw.js`; la copia cacheada de `index.html` y `js/app.js` coincide con la versión actual.
+- **Textos actualizados (18/12/2026):** `<title>` y `TITULO_INICIO` → «Maxcode — Aprende lógica de programación y Python»; meta description y lead del hero → «Aprende lógica de programación y Python en lecciones cortas. Sin instalar nada.». Verificados en la página y en la caché.
+- **Prueba offline real:** se detuvo el servidor (puerto 8765 cerrado; la petición HTTP no responde). Con el service worker controlando, al recargar la página siguió funcionando desde la caché: título, lead, hero «0 de 18 lecciones completadas» y las dos tarjetas («Lógica de programación: 0 de 8», «Python básico: 0 de 10»). Sin conexión se abrió `#/leccion/py-print` (3 formularios, ejemplo en `<pre>`) y se resolvió el ejercicio 1.1 con `print( "Hola" )` → «¡Correcto! Muy bien.», «1 de 3 resueltos» y `localStorage` con `{"version":1,"resueltos":["python/py-print/1.1"]}`. Consola sin errores. El servidor se reinició después.
+- **Observación de caché HTTP local:** en la primera reinstalación del service worker, el navegador de pruebas reutilizó una copia antigua de `index.html` en su caché HTTP; se refrescó con `fetch(..., {cache: 'reload'})` y se reinstaló el SW, y la caché `maxcode-1.2.0` quedó con los textos nuevos. En una primera visita real la caché HTTP está vacía, así que no ocurre.
+- **Publicación:** por indicación del autor, T16 se ejecutó **sin `push`**: cambios en commit local en `main`, sin publicar todavía. Queda pendiente el push y la comprobación de la URL publicada (CA-16 en GitHub Pages) cuando el autor lo autorice.
+
+### Criterios de aceptación (spec 002)
+
+| Caso | Evidencia | Estado |
+| --- | --- | --- |
+| CA-11 | Inicio con las dos tarjetas (8 y 10 lecciones), % y lecciones en orden; curso nuevo en 0 % sin romper al otro (T15). | **Cumple.** |
+| CA-12 | Hero global: 0/18 = 0 %, 1/18 ≈ 6 %, 2/18 ≈ 11 % (T15). | **Cumple.** |
+| CA-13 | Regla `codigo`: `print( "Hola" )` ≡ `print("Hola")`, `x = 1` ≡ `x=1` ≡ `x  =  1`; `Print`/`X` rechazados (tests T13 y navegador T15). | **Cumple.** |
+| CA-14 | Strings distintos (comillas simples o contenido) rechazados (`print('Python')` y `print('Hola')` → error; tests T13). | **Cumple.** |
+| CA-15 | Progreso independiente y persistente: lógica 13 % (1 de 8) y Python 10 % (1 de 10) a la vez; se conserva tras recargar (T15). | **Cumple.** |
+| CA-16 | Caché `maxcode-1.2.0` y uso sin conexión verificados en local con el servidor detenido. La verificación tras publicar en GitHub Pages queda pendiente hasta autorizar el push. | **Parcial (local sí; publicación pendiente).** |
 

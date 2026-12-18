@@ -8,6 +8,7 @@ const logica = require('../js/logica.js');
 const {
   normalizarTexto,
   normalizarExpresion,
+  normalizarCodigo,
   esNumeroValido,
   compararRespuesta,
   evaluarRespuesta,
@@ -18,6 +19,7 @@ const {
   estaResuelto,
   calcularLeccionCompletada,
   calcularProgresoCurso,
+  calcularProgresoGlobal,
   buscarLeccionPorId,
   parsearHash,
 } = logica;
@@ -81,6 +83,47 @@ test('compararRespuesta con regla expresion quita todos los espacios e ignora ma
   assert.equal(compararRespuesta('bca', 'BCA', 'expresion'), true);
   assert.equal(compararRespuesta('puntos == 7', 'puntos = 7', 'expresion'), false);
   assert.equal(compararRespuesta('puntos = 8', 'puntos = 7', 'expresion'), false);
+});
+
+test('normalizarCodigo respeta strings y mayúsculas, y quita espacios alrededor de operadores', () => {
+  assert.equal(normalizarCodigo('  x = 1  '), 'x=1');
+  assert.equal(normalizarCodigo('x  =  1'), 'x=1');
+  assert.equal(normalizarCodigo('print( "Hola" )'), 'print("Hola")');
+  assert.equal(normalizarCodigo('print("Hola Mundo")'), 'print("Hola Mundo")');
+  assert.equal(normalizarCodigo('Print("Hola")'), 'Print("Hola")');
+  assert.equal(normalizarCodigo("print('Hola')"), "print('Hola')");
+  assert.equal(normalizarCodigo('if edad >= 18:'), 'if edad>=18:');
+  assert.equal(normalizarCodigo('for i in range(4) :'), 'for i in range(4):');
+  assert.equal(normalizarCodigo('numeros . append(4)'), 'numeros.append(4)');
+  assert.equal(normalizarCodigo('nota >= 11 and asistio'), 'nota>=11 and asistio');
+  assert.equal(normalizarCodigo('   '), '');
+  assert.equal(normalizarCodigo(undefined), '');
+  assert.equal(normalizarCodigo(42), '');
+});
+
+test('compararRespuesta con regla codigo es sensible a mayúsculas y strings, pero no a espacios cosméticos', () => {
+  assert.equal(compararRespuesta('x = 1', 'x = 1', 'codigo'), true);
+  assert.equal(compararRespuesta('x=1', 'x = 1', 'codigo'), true);
+  assert.equal(compararRespuesta('  x  =  1  ', 'x = 1', 'codigo'), true);
+  assert.equal(compararRespuesta('print( "Hola" )', 'print("Hola")', 'codigo'), true);
+  assert.equal(compararRespuesta('for i in range(4) :', 'for i in range(4):', 'codigo'), true);
+  assert.equal(compararRespuesta('if nota >= 11 and asistio:', 'if nota>=11 and asistio:', 'codigo'), true);
+  assert.equal(compararRespuesta('Print("Hola")', 'print("Hola")', 'codigo'), false);
+  assert.equal(compararRespuesta('print("hola")', 'print("Hola")', 'codigo'), false);
+  assert.equal(compararRespuesta("print('Hola')", 'print("Hola")', 'codigo'), false);
+  assert.equal(compararRespuesta('print("HolaMundo")', 'print("Hola Mundo")', 'codigo'), false);
+  assert.equal(compararRespuesta('x = 2', 'x = 1', 'codigo'), false);
+  assert.equal(compararRespuesta('x == 1', 'x = 1', 'codigo'), false);
+});
+
+test('evaluarRespuesta funciona con la regla codigo', () => {
+  const ejercicio = { respuestaCorrecta: 'x = 1', comparacion: 'codigo' };
+  assert.equal(evaluarRespuesta('', ejercicio), 'vacio');
+  assert.equal(evaluarRespuesta('   ', ejercicio), 'vacio');
+  assert.equal(evaluarRespuesta(' x = 1 ', ejercicio), 'correcto');
+  assert.equal(evaluarRespuesta('x=1', ejercicio), 'correcto');
+  assert.equal(evaluarRespuesta('X = 1', ejercicio), 'incorrecto');
+  assert.equal(evaluarRespuesta('x = 2', ejercicio), 'incorrecto');
 });
 
 test('compararRespuesta con regla numero compara el valor numérico', () => {
@@ -384,6 +427,47 @@ test('dos cursos con ids locales repetidos no mezclan su progreso y calculan su 
     completadas: 0,
     porcentaje: 0,
   });
+});
+
+test('calcularProgresoGlobal suma las lecciones de todos los cursos y redondea el porcentaje', () => {
+  const cursoPython = contenido.cursos[1];
+  const resueltosUno = progresoConLecciones('logica', cursoLogica, 1).resueltos;
+
+  assert.deepEqual(calcularProgresoGlobal(contenido.cursos, []), {
+    totalLecciones: 18,
+    completadas: 0,
+    porcentaje: 0,
+  });
+  assert.deepEqual(calcularProgresoGlobal(contenido.cursos, resueltosUno), {
+    totalLecciones: 18,
+    completadas: 1,
+    porcentaje: 6,
+  });
+
+  const resueltosAmbos = resueltosUno.concat(progresoConLecciones('python', cursoPython, 5).resueltos);
+  assert.deepEqual(calcularProgresoGlobal(contenido.cursos, resueltosAmbos), {
+    totalLecciones: 18,
+    completadas: 6,
+    porcentaje: 33,
+  });
+});
+
+test('calcularProgresoGlobal no se rompe con listas vacías, cursos inválidos o sin lecciones', () => {
+  const vacio = { totalLecciones: 0, completadas: 0, porcentaje: 0 };
+  assert.deepEqual(calcularProgresoGlobal([], []), vacio);
+  assert.deepEqual(calcularProgresoGlobal(null, []), vacio);
+  assert.deepEqual(calcularProgresoGlobal([{ id: 'vacio', nombre: 'Vacío', lecciones: [] }], []), vacio);
+
+  const conInvalidos = [null, { id: 'roto' }, { id: 'vacio', lecciones: [] }, cursoLogica];
+  assert.deepEqual(calcularProgresoGlobal(conInvalidos, null), {
+    totalLecciones: 8,
+    completadas: 0,
+    porcentaje: 0,
+  });
+  assert.deepEqual(
+    calcularProgresoGlobal(conInvalidos, progresoConLecciones('logica', cursoLogica, 2).resueltos),
+    { totalLecciones: 8, completadas: 2, porcentaje: 25 },
+  );
 });
 
 test('buscarLeccionPorId encuentra la lección y su curso, o devuelve null', () => {

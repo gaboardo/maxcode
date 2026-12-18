@@ -4,7 +4,7 @@
   var Logica = window.MaxcodeLogica;
   var Almacen = window.MaxcodeAlmacen;
 
-  var TITULO_INICIO = 'Maxcode — Aprende lógica de programación';
+  var TITULO_INICIO = 'Maxcode — Aprende lógica de programación y Python';
   var contenedor = null;
 
   var estado = {
@@ -74,9 +74,13 @@
 
   /* ---------- Vista de inicio ---------- */
 
-  function crearTarjetaCurso(curso) {
+  function crearTarjetaCurso(curso, indiceCurso) {
+    if (!curso || !Array.isArray(curso.lecciones)) {
+      return null;
+    }
     var resueltos = estado.progreso.resueltos;
     var avance = Logica.calcularProgresoCurso(curso, resueltos);
+    var idTitulo = 'curso-' + idSeguro(curso.id);
 
     var lista = el('ol', {
       clase: 'lecciones',
@@ -93,6 +97,13 @@
           : '';
       var estadoTexto = completada ? 'Completada ✓' : esSiguiente ? 'Siguiente →' : 'Pendiente';
 
+      var cuerpo = el('span', { clase: 'leccion__body' }, [
+        el('strong', { texto: leccion.titulo }),
+      ]);
+      if (typeof leccion.descripcion === 'string' && leccion.descripcion.trim() !== '') {
+        cuerpo.appendChild(el('small', { texto: leccion.descripcion }));
+      }
+
       var enlace = el(
         'a',
         {
@@ -105,10 +116,7 @@
             texto: numeroLeccion(indice),
             atributos: { 'aria-hidden': 'true' },
           }),
-          el('span', { clase: 'leccion__body' }, [
-            el('strong', { texto: leccion.titulo }),
-            el('small', { texto: leccion.descripcion || '' }),
-          ]),
+          cuerpo,
           el('span', {
             clase: 'leccion__estado',
             texto: estadoTexto,
@@ -119,15 +127,41 @@
       lista.appendChild(el('li', { clase: 'lecciones__item' }, [enlace]));
     });
 
-    return el('section', { clase: 'seccion-cursos' }, [
+    var barra = el('div', {
+      clase: 'progreso-nivel__bar',
+      atributos: {
+        role: 'progressbar',
+        'aria-valuenow': avance.porcentaje,
+        'aria-valuemin': 0,
+        'aria-valuemax': 100,
+        'aria-label': 'Avance de ' + curso.nombre,
+      },
+    }, [el('i', { estilo: 'width:' + avance.porcentaje + '%' })]);
+
+    return el('section', {
+      clase: 'seccion-cursos',
+      atributos: { 'aria-labelledby': idTitulo },
+    }, [
       el('div', { clase: 'seccion-head' }, [
         el('div', { clase: 'seccion-head__titles' }, [
-          el('p', { clase: 'kicker', texto: 'El curso' }, [
+          el('p', { clase: 'kicker' }, [
             el('span', { clase: 'kicker__dot', atributos: { 'aria-hidden': 'true' } }),
+            el('span', { texto: 'Curso ' + numeroLeccion(indiceCurso) }),
           ]),
-          el('h2', { texto: '8 lecciones cortas' }),
+          el('h2', { texto: curso.nombre, atributos: { id: idTitulo } }),
         ]),
         el('p', { clase: 'seccion-head__note', texto: 'De 5 a 10 minutos cada una.' }),
+      ]),
+      el('div', { clase: 'progreso-nivel progreso-nivel--curso' }, [
+        el('div', { clase: 'progreso-nivel__head' }, [
+          el('span', { texto: 'Avance del curso' }),
+          el('strong', { texto: avance.porcentaje + ' %' }),
+        ]),
+        barra,
+        el('p', {
+          clase: 'progreso-nivel__meta',
+          texto: avance.completadas + ' de ' + avance.totalLecciones + ' lecciones completadas',
+        }),
       ]),
       lista,
     ]);
@@ -135,9 +169,16 @@
 
   function renderizarInicio() {
     var cursos = estado.contenido.cursos;
-    var primerCurso = cursos[0];
     var resueltos = estado.progreso.resueltos;
-    var avance = Logica.calcularProgresoCurso(primerCurso, resueltos);
+    var avance = Logica.calcularProgresoGlobal(cursos, resueltos);
+    var cursoInicial = null;
+    cursos.some(function (curso) {
+      if (curso && Array.isArray(curso.lecciones) && curso.lecciones.length > 0) {
+        cursoInicial = curso;
+        return true;
+      }
+      return false;
+    });
 
     var seccion = el('section', {
       clase: 'inicio',
@@ -149,18 +190,22 @@
       el('div', { clase: 'hero__copy' }, [
         el('p', { clase: 'kicker' }, [
           el('span', { clase: 'kicker__dot', atributos: { 'aria-hidden': 'true' } }),
-          el('span', { texto: 'Curso 01 · ' + primerCurso.nombre }),
+          el('span', { texto: 'Tu ruta de aprendizaje' }),
         ]),
         el('h1', { clase: 'titulo', atributos: { id: 'titulo-inicio' } }, [
           el('span', { texto: 'Aprende a pensar como ' }),
           el('span', { clase: 'titulo--marca', texto: 'programador' }),
           el('span', { texto: '.' }),
         ]),
-        el('p', { clase: 'lead', texto: 'Aprende lógica de programación en lecciones cortas. Sin instalar nada.' }),
+        el('p', { clase: 'lead', texto: 'Aprende lógica de programación y Python en lecciones cortas. Sin instalar nada.' }),
         el('div', { clase: 'acciones' }, [
           el('a', {
             clase: 'btn btn--primary',
-            atributos: { href: '#/leccion/' + encodeURIComponent(primerCurso.lecciones[0].id) },
+            atributos: {
+              href: cursoInicial
+                ? '#/leccion/' + encodeURIComponent(cursoInicial.lecciones[0].id)
+                : '#/',
+            },
           }, [
             el('span', { texto: 'Empezar la lección 1' }),
             el('span', { clase: 'btn__flecha', atributos: { 'aria-hidden': 'true' }, texto: '→' }),
@@ -184,7 +229,7 @@
               'aria-valuenow': avance.porcentaje,
               'aria-valuemin': 0,
               'aria-valuemax': 100,
-              'aria-label': 'Avance del curso',
+              'aria-label': 'Avance global de todos los cursos',
             },
           }, [el('i', { estilo: 'width:' + avance.porcentaje + '%' })]),
           el('p', {
@@ -197,7 +242,12 @@
     ]);
 
     seccion.appendChild(hero);
-    seccion.appendChild(crearTarjetaCurso(primerCurso));
+    cursos.forEach(function (curso, indice) {
+      var tarjeta = crearTarjetaCurso(curso, indice);
+      if (tarjeta) {
+        seccion.appendChild(tarjeta);
+      }
+    });
 
     // Footer
     seccion.appendChild(
@@ -260,11 +310,22 @@
 
   function actualizarEstadoLeccion(curso, leccion) {
     var estadoLeccion = contenedor.querySelector('.leccion-cabecera__estado');
-    if (!estadoLeccion) {
-      return;
+    if (estadoLeccion) {
+      var completada = Logica.calcularLeccionCompletada(curso.id, leccion, estado.progreso.resueltos);
+      estadoLeccion.textContent = completada ? 'Lección completada ✓' : '';
     }
-    var completada = Logica.calcularLeccionCompletada(curso.id, leccion, estado.progreso.resueltos);
-    estadoLeccion.textContent = completada ? 'Lección completada ✓' : '';
+
+    var chipResueltos = contenedor.querySelector('.leccion-cabecera__resueltos');
+    if (chipResueltos && Array.isArray(leccion.ejercicios)) {
+      var resueltos = 0;
+      leccion.ejercicios.forEach(function (ejercicio) {
+        var clave = Logica.claveEjercicio(curso.id, leccion.id, ejercicio.id);
+        if (Logica.estaResuelto(clave, estado.progreso.resueltos)) {
+          resueltos++;
+        }
+      });
+      chipResueltos.textContent = resueltos + ' de ' + leccion.ejercicios.length + ' resueltos';
+    }
   }
 
   function enfocarSiguienteEjercicio(formulario) {
@@ -331,9 +392,10 @@
     ]);
 
     var formulario = el(
-      'div',
+      'form',
       {
         clase: 'ejercicio',
+        atributos: { novalidate: true },
       },
       [
         cabecera,
@@ -366,28 +428,55 @@
       ejerciciosContainer.appendChild(crearEjercicio(curso, leccion, ejercicio, indice, mensajes));
     });
 
+    var resueltos = 0;
+    leccion.ejercicios.forEach(function (ejercicio) {
+      var clave = Logica.claveEjercicio(curso.id, leccion.id, ejercicio.id);
+      if (Logica.estaResuelto(clave, estado.progreso.resueltos)) {
+        resueltos++;
+      }
+    });
+
+    var cabeceraHijos = [
+      el('p', {
+        clase: 'leccion-cabecera__etiqueta',
+        texto: curso.nombre + ' · Lección ' + numero + ' de ' + total,
+      }),
+      el('h1', { clase: 'leccion-cabecera__titulo', texto: leccion.titulo }),
+      el('p', {
+        clase: 'leccion-cabecera__estado',
+        texto: completada ? 'Lección completada ✓' : '',
+        atributos: { role: 'status' },
+      }),
+    ];
+    if (typeof leccion.descripcion === 'string' && leccion.descripcion.trim() !== '') {
+      cabeceraHijos.push(
+        el('p', { clase: 'leccion-cabecera__descripcion', texto: leccion.descripcion })
+      );
+    }
+    cabeceraHijos.push(el('div', { clase: 'leccion-cabecera__meta' }, [
+      el('span', {
+        clase: 'chip leccion-cabecera__resueltos',
+        texto: resueltos + ' de ' + leccion.ejercicios.length + ' resueltos',
+      }),
+      el('span', { clase: 'chip chip--ghost', texto: '~ 6 min' }),
+    ]));
+
+    var contenidoEjemplo =
+      typeof leccion.ejemplo === 'string' && leccion.ejemplo.indexOf('\n') !== -1
+        ? el('pre', { clase: 'panel__codigo' }, [el('code', { texto: leccion.ejemplo })])
+        : el('p', { texto: leccion.ejemplo });
+
     var articulo = el('article', { clase: 'leccion-vista' }, [
       el('a', { clase: 'volver', texto: '← Volver al curso', atributos: { href: '#/' } }),
-      el('header', { clase: 'leccion-cabecera' }, [
-        el('p', {
-          clase: 'leccion-cabecera__etiqueta',
-          texto: curso.nombre + ' · Lección ' + numero + ' de ' + total,
-        }),
-        el('h1', { clase: 'leccion-cabecera__titulo', texto: leccion.titulo }),
-        el('p', { clase: 'leccion-cabecera__descripcion', texto: leccion.descripcion }),
-        el('div', { clase: 'leccion-cabecera__meta' }, [
-          el('span', { clase: 'chip', texto: completada ? '3 de 3 resueltos' : '0 de 3 resueltos' }),
-          el('span', { clase: 'chip chip--ghost', texto: '~ 6 min' }),
-        ]),
-      ]),
+      el('header', { clase: 'leccion-cabecera' }, cabeceraHijos),
       el('div', { clase: 'grid-2' }, [
         el('section', { clase: 'panel', atributos: { 'aria-labelledby': 'titulo-explicacion' } }, [
-          el('p', { clase: 'panel__label', texto: 'Explicación' }),
+          el('p', { clase: 'panel__label', texto: 'Explicación', atributos: { id: 'titulo-explicacion' } }),
           el('p', { texto: leccion.explicacion }),
         ]),
         el('section', { clase: 'panel panel--ejemplo', atributos: { 'aria-labelledby': 'titulo-ejemplo' } }, [
-          el('p', { clase: 'panel__label', texto: 'Ejemplo' }),
-          el('p', { texto: leccion.ejemplo }),
+          el('p', { clase: 'panel__label', texto: 'Ejemplo', atributos: { id: 'titulo-ejemplo' } }),
+          contenidoEjemplo,
         ]),
       ]),
       ejerciciosContainer,

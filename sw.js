@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var CACHE = 'maxcode-1.1.0';
+  var CACHE = 'maxcode-1.2.0';
   var ARCHIVOS = [
     './',
     './index.html',

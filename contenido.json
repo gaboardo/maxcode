@@ -243,6 +243,312 @@
           ]
         }
       ]
+    },
+    {
+      "id": "python",
+      "nombre": "Python básico",
+      "lecciones": [
+        {
+          "id": "py-print",
+          "titulo": "Tu primer programa",
+          "descripcion": "muestra mensajes en pantalla con la función `print()`.",
+          "explicacion": "`print()` muestra algo en la pantalla. Lo que quieres mostrar va entre paréntesis y, si es texto (un string), entre comillas dobles. Todo se escribe en minúsculas: Python distingue `print` de `Print`.",
+          "ejemplo": "print(\"Hola Mundo\")\nprint('Mi primera línea')",
+          "ejercicios": [
+            {
+              "id": "1.1",
+              "enunciado": "¿Cuál de estas líneas muestra `Hola` en pantalla? Escríbela tal cual: A) `print(\"Hola\")` B) `print(Hola)` C) `Print(\"Hola\")`",
+              "respuestaCorrecta": "print(\"Hola\")",
+              "comparacion": "codigo",
+              "pista": "La opción B no tiene comillas y la C usa mayúscula en print; en Python eso es un error."
+            },
+            {
+              "id": "1.2",
+              "enunciado": "La línea `print(\"Adiós\")` muestra Adiós. Escribe la misma línea pero para mostrar `Python`.",
+              "respuestaCorrecta": "print(\"Python\")",
+              "comparacion": "codigo",
+              "pista": "Cambia solo el texto entre comillas: `print(\"Python\")`."
+            },
+            {
+              "id": "1.3",
+              "enunciado": "Escribe desde cero la línea que muestra el mensaje `Hola Mundo` en pantalla.",
+              "respuestaCorrecta": "print(\"Hola Mundo\")",
+              "comparacion": "codigo",
+              "pista": "Empieza con `print(`, luego el texto entre comillas dobles, y cierra el paréntesis."
+            }
+          ]
+        },
+        {
+          "id": "py-variables",
+          "titulo": "Variables",
+          "descripcion": "guarda datos con nombres para usarlos después.",
+          "explicacion": "una variable guarda un dato con un nombre para usarlo más adelante. Se asigna con un solo signo `=` (el doble `==` sirve para comparar). El nombre va a la izquierda y el valor a la derecha.",
+          "ejemplo": "edad = 15\nnombre = \"Lucía\"\nprint(nombre)",
+          "ejercicios": [
+            {
+              "id": "2.1",
+              "enunciado": "¿Qué línea guarda el número 7 en la variable `puntaje`? Escríbela tal cual: A) `puntaje == 7` B) `puntaje = 7` C) `7 = puntaje`",
+              "respuestaCorrecta": "puntaje = 7",
+              "comparacion": "codigo",
+              "pista": "Para guardar se usa un solo `=`, y el nombre de la variable va primero."
+            },
+            {
+              "id": "2.2",
+              "enunciado": "Ya tienes `nivel = 3`. Escribe la línea que guarda 10 en `nivel`.",
+              "respuestaCorrecta": "nivel = 10",
+              "comparacion": "codigo",
+              "pista": "Es una reasignación: el mismo nombre, otro valor: `nivel = 10`."
+            },
+            {
+              "id": "2.3",
+              "enunciado": "Guarda el nombre Ana en la variable `jugador` como texto (con comillas dobles).",
+              "respuestaCorrecta": "jugador = \"Ana\"",
+              "comparacion": "codigo",
+              "pista": "El texto va entre comillas dobles: `jugador = \"Ana\"`."
+            }
+          ]
+        },
+        {
+          "id": "py-numeros",
+          "titulo": "Números y operaciones",
+          "descripcion": "calcula con `+`, `-`, `*`, `/`, `//` y `%`.",
+          "explicacion": "Python calcula con `+` (suma), `-` (resta), `*` (multiplicación), `/` (división con decimales), `//` (división entera, sin decimales) y `%` (resto de la división). Los paréntesis se calculan primero.",
+          "ejemplo": "print(7 + 3)   # 10\nprint(7 / 2)   # 3.5\nprint(7 // 2)  # 3\nprint(7 % 2)   # 1",
+          "ejercicios": [
+            {
+              "id": "3.1",
+              "enunciado": "¿Qué línea muestra el resto de dividir 10 entre 3? Escríbela tal cual: A) `print(10 / 3)` B) `print(10 % 3)` C) `print(10 // 3)`",
+              "respuestaCorrecta": "print(10 % 3)",
+              "comparacion": "codigo",
+              "pista": "El resto se calcula con el signo `%`; la división entera es `//` y la normal es `/`."
+            },
+            {
+              "id": "3.2",
+              "enunciado": "El código `print(2 * 3)` muestra 6. Escríbelo para mostrar el resultado de multiplicar por 4 la suma de 2 + 3 (usa paréntesis).",
+              "respuestaCorrecta": "print((2 + 3) * 4)",
+              "comparacion": "codigo",
+              "pista": "Primero la suma entre paréntesis: `(2 + 3)`, y después `* 4`."
+            },
+            {
+              "id": "3.3",
+              "enunciado": "Escribe la línea que muestra el resultado de dividir 100 entre 4 con división entera.",
+              "respuestaCorrecta": "print(100 // 4)",
+              "comparacion": "codigo",
+              "pista": "La división entera usa doble barra: `100 // 4` dentro de `print()`."
+            }
+          ]
+        },
+        {
+          "id": "py-strings",
+          "titulo": "Trabajar con strings",
+          "descripcion": "une y repite textos; mide su largo con `len()`.",
+          "explicacion": "los strings se pueden unir con `+` (concatenar) y repetir con `*`. La función `len()` devuelve cuántos caracteres tiene un texto. Todo lo que va entre comillas es texto, aunque parezca un número.",
+          "ejemplo": "saludo = \"Hola\"\nprint(saludo + \" Ana\")   # Hola Ana\nprint(len(saludo))       # 4",
+          "ejercicios": [
+            {
+              "id": "4.1",
+              "enunciado": "¿Qué línea muestra `Python2026`? Escríbela tal cual: A) `print(\"Python\" + 2026)` B) `print(\"Python\" + \"2026\")` C) `print(Python2026)`",
+              "respuestaCorrecta": "print(\"Python\" + \"2026\")",
+              "comparacion": "codigo",
+              "pista": "Para unir dos strings, ambos deben ir entre comillas."
+            },
+            {
+              "id": "4.2",
+              "enunciado": "Escribe la línea que muestra `Hola` repetido 3 veces seguidas (usa el asterisco).",
+              "respuestaCorrecta": "print(\"Hola\" * 3)",
+              "comparacion": "codigo",
+              "pista": "Repetir un texto usa `*` con la cantidad después del string: `\"Hola\" * 3`."
+            },
+            {
+              "id": "4.3",
+              "enunciado": "Escribe la línea que muestra la cantidad de letras de la variable `nombre` usando `len`.",
+              "respuestaCorrecta": "print(len(nombre))",
+              "comparacion": "codigo",
+              "pista": "La función `len()` va dentro de `print()`: `print(len(nombre))`."
+            }
+          ]
+        },
+        {
+          "id": "py-input",
+          "titulo": "Entrada del usuario",
+          "descripcion": "pregunta datos con `input()` y conviértelos con `int()`.",
+          "explicacion": "`input()` pregunta algo al usuario y devuelve siempre un texto. Si necesitas un número entero, envuélvelo con `int(...)`. Lo que escribes entre paréntesis de `input()` es el mensaje de la pregunta.",
+          "ejemplo": "nombre = input(\"¿Cómo te llamas? \")\nedad = int(input(\"¿Tu edad? \"))",
+          "ejercicios": [
+            {
+              "id": "5.1",
+              "enunciado": "¿Qué línea guarda lo que el usuario escriba en la variable `ciudad`? Escríbela tal cual: A) `ciudad = input()` B) `ciudad = input` C) `input = ciudad()`",
+              "respuestaCorrecta": "ciudad = input()",
+              "comparacion": "codigo",
+              "pista": "`input` es una función: necesita paréntesis, y el resultado se guarda con `=`."
+            },
+            {
+              "id": "5.2",
+              "enunciado": "La línea `apellidos = input()` guarda texto. Escríbela para guardar un número entero en la variable `anios` (usa `int`).",
+              "respuestaCorrecta": "anios = int(input())",
+              "comparacion": "codigo",
+              "pista": "Envuelve `input()` con `int(...)`: `int(input())`."
+            },
+            {
+              "id": "5.3",
+              "enunciado": "Escribe la línea que hace la pregunta `¿Cómo te llamas? ` (con espacio final) y guarda la respuesta en la variable `nombre`.",
+              "respuestaCorrecta": "nombre = input(\"¿Cómo te llamas? \")",
+              "comparacion": "codigo",
+              "pista": "La pregunta completa va entre comillas dobles dentro de `input()`, con su espacio final antes de la comilla de cierre."
+            }
+          ]
+        },
+        {
+          "id": "py-condicionales",
+          "titulo": "Decisiones con if/else",
+          "descripcion": "elige un camino según una condición escrita en la línea `if`.",
+          "explicacion": "una decisión usa la palabra `if` seguida de una condición y dos puntos `:`. Lo que se ejecuta va con sangría en las líneas siguientes; `else:` cubre el camino contrario. En este curso escribes solo la línea de control.",
+          "ejemplo": "if edad >= 18:\n    print(\"Puedes entrar\")\nelse:\n    print(\"No puedes entrar\")",
+          "ejercicios": [
+            {
+              "id": "6.1",
+              "enunciado": "Completa la línea de control que verifica si `edad` es mayor o igual que 18: `if edad ___ 18:` (escribe la línea completa).",
+              "respuestaCorrecta": "if edad >= 18:",
+              "comparacion": "codigo",
+              "pista": "«Mayor o igual» se escribe `>=`, y la línea termina en dos puntos."
+            },
+            {
+              "id": "6.2",
+              "enunciado": "El código `if nota > 11:` deja fuera al que sacó exactamente 11. Escríbela con el operador correcto para incluir el 11.",
+              "respuestaCorrecta": "if nota >= 11:",
+              "comparacion": "codigo",
+              "pista": "«11 o más» se escribe `>=`, no `>`."
+            },
+            {
+              "id": "6.3",
+              "enunciado": "Escribe la línea de control que se cumple cuando `puntos` es menor que 10.",
+              "respuestaCorrecta": "if puntos < 10:",
+              "comparacion": "codigo",
+              "pista": "Empieza con `if`, la condición `puntos < 10` y cierra con dos puntos."
+            }
+          ]
+        },
+        {
+          "id": "py-logicos",
+          "titulo": "Comparaciones y lógicos",
+          "descripcion": "compara valores y combina condiciones con `and`, `or` y `not`.",
+          "explicacion": "para comparar usa `==` (igual), `!=` (distinto), `>`, `<`, `>=`, `<=`. La palabra `and` exige que todo se cumpla; `or` basta con uno; `not` invierte. Ojo: `=` guarda datos, `==` compara.",
+          "ejemplo": "if edad >= 18 and entrada == \"si\":\n    print(\"Pasa\")",
+          "ejercicios": [
+            {
+              "id": "7.1",
+              "enunciado": "Escribe la línea de control que comprueba si la variable `clave` es igual al texto `123` (con comillas dobles).",
+              "respuestaCorrecta": "if clave == \"123\":",
+              "comparacion": "codigo",
+              "pista": "Para comparar usa el doble signo `==` y el texto entre comillas: `clave == \"123\"`."
+            },
+            {
+              "id": "7.2",
+              "enunciado": "El código `if nombre != \"Ana\":` deja pasar a todos menos a Ana. Escribe la línea que deja pasar solo a Ana.",
+              "respuestaCorrecta": "if nombre == \"Ana\":",
+              "comparacion": "codigo",
+              "pista": "Cambia `!=` (distinto) por `==` (igual)."
+            },
+            {
+              "id": "7.3",
+              "enunciado": "Escribe la línea de control que se cumple cuando `nota` es 11 o más y la variable `asistio` es verdadera (usa `and`, sin comparar `asistio`).",
+              "respuestaCorrecta": "if nota >= 11 and asistio:",
+              "comparacion": "codigo",
+              "pista": "Une las dos condiciones con `and`; la variable verdadera se pone tal cual, sin `==`."
+            }
+          ]
+        },
+        {
+          "id": "py-bucles",
+          "titulo": "Bucles for",
+          "descripcion": "repite acciones n veces con `for` y `range()`.",
+          "explicacion": "el bucle `for i in range(n):` repite un bloque `n` veces. `range(n)` genera los números desde 0 hasta n-1. La línea de control termina en dos puntos y lo que se repite va con sangría.",
+          "ejemplo": "for i in range(5):\n    print(i)   # 0, 1, 2, 3, 4",
+          "ejercicios": [
+            {
+              "id": "8.1",
+              "enunciado": "Completa la línea que repite un bloque 4 veces: `for i in ______:` (escribe la línea completa).",
+              "respuestaCorrecta": "for i in range(4):",
+              "comparacion": "codigo",
+              "pista": "Dentro de `range()` va la cantidad de repeticiones: `range(4)`."
+            },
+            {
+              "id": "8.2",
+              "enunciado": "El bucle `for i in range(3):` se repite 3 veces. Escribe la línea para que se repita 10 veces.",
+              "respuestaCorrecta": "for i in range(10):",
+              "comparacion": "codigo",
+              "pista": "Cambia el número dentro de `range`: `range(10)`."
+            },
+            {
+              "id": "8.3",
+              "enunciado": "Escribe la línea que repite un bloque 25 veces.",
+              "respuestaCorrecta": "for i in range(25):",
+              "comparacion": "codigo",
+              "pista": "La estructura es `for i in range(cantidad):` con la cantidad entre paréntesis."
+            }
+          ]
+        },
+        {
+          "id": "py-listas",
+          "titulo": "Listas",
+          "descripcion": "guarda varios valores en orden; usa índices, `append` y `len`.",
+          "explicacion": "una lista guarda varios valores entre corchetes y separados por comas. El primer elemento está en la posición 0. `lista.append(valor)` agrega al final y `len(lista)` cuenta cuántos hay.",
+          "ejemplo": "frutas = [\"manzana\", \"pera\", \"uva\"]\nprint(frutas[0])       # manzana\nfrutas.append(\"kiwi\")\nprint(len(frutas))     # 4",
+          "ejercicios": [
+            {
+              "id": "9.1",
+              "enunciado": "¿Qué línea crea una lista vacía llamada `colores`? Escríbela tal cual: A) `colores = []` B) `colores = ()` C) `colores = \"\"`",
+              "respuestaCorrecta": "colores = []",
+              "comparacion": "codigo",
+              "pista": "Una lista vacía son solo corchetes, sin nada dentro."
+            },
+            {
+              "id": "9.2",
+              "enunciado": "La lista `numeros = [1, 2, 3]`. Escribe la línea que agrega el 4 al final de la lista.",
+              "respuestaCorrecta": "numeros.append(4)",
+              "comparacion": "codigo",
+              "pista": "El método `append` va con punto después del nombre: `numeros.append(4)`."
+            },
+            {
+              "id": "9.3",
+              "enunciado": "Escribe la línea que muestra cuántos elementos tiene la lista `dias` usando `len`.",
+              "respuestaCorrecta": "print(len(dias))",
+              "comparacion": "codigo",
+              "pista": "La lista va dentro de `len()` y todo dentro de `print()`."
+            }
+          ]
+        },
+        {
+          "id": "py-funciones",
+          "titulo": "Funciones",
+          "descripcion": "define bloques reutilizables con `def` y `return`.",
+          "explicacion": "la palabra `def` crea una función con un nombre y sus parámetros entre paréntesis, terminando en dos puntos. La palabra `return` devuelve un resultado. Las líneas internas van con sangría.",
+          "ejemplo": "def doble(numero):\n    return numero * 2\n\nprint(doble(5))   # 10",
+          "ejercicios": [
+            {
+              "id": "10.1",
+              "enunciado": "¿Qué línea define la función `saludar` sin parámetros? Escríbela tal cual: A) `function saludar():` B) `def saludar():` C) `def saludar()`",
+              "respuestaCorrecta": "def saludar():",
+              "comparacion": "codigo",
+              "pista": "Python usa `def` (no `function`) y la línea termina en dos puntos."
+            },
+            {
+              "id": "10.2",
+              "enunciado": "Ya tienes `def triple(numero):`. Escribe su línea `return` para que devuelva el número multiplicado por 3.",
+              "respuestaCorrecta": "return numero * 3",
+              "comparacion": "codigo",
+              "pista": "El `return` va seguido de la operación: `numero * 3`."
+            },
+            {
+              "id": "10.3",
+              "enunciado": "Escribe la línea que define la función `area` con los parámetros `base` y `altura`.",
+              "respuestaCorrecta": "def area(base, altura):",
+              "comparacion": "codigo",
+              "pista": "Los parámetros van entre paréntesis separados por coma, y la línea cierra con dos puntos."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

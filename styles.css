@@ -436,6 +436,14 @@ main {
   margin-top: 8px;
 }
 
+.seccion-cursos + .seccion-cursos {
+  margin-top: 48px;
+}
+
+.progreso-nivel--curso {
+  margin-bottom: 18px;
+}
+
 .seccion-head {
   display: flex;
   align-items: flex-end;
@@ -631,6 +639,26 @@ main {
   line-height: 1.02;
 }
 
+.leccion-cabecera__estado {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 7px 12px;
+  border: 2px solid var(--mc-accent);
+  border-radius: 2px;
+  background: rgba(198, 255, 74, 0.12);
+  color: var(--mc-accent);
+  font-family: var(--mc-pixel);
+  font-size: 8px;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.leccion-cabecera__estado:empty {
+  display: none;
+}
+
 .leccion-cabecera__descripcion {
   max-width: 570px;
   margin: 0 0 18px;
@@ -702,6 +730,20 @@ main {
   line-height: 1.65;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.panel__codigo {
+  margin: 0;
+  color: var(--mc-ink);
+  font-family: var(--mc-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.panel__codigo code {
+  font-family: inherit;
 }
 
 /* Ejercicios */

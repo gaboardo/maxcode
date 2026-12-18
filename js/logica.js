@@ -17,6 +17,57 @@
     return texto.replace(/\s+/g, '').toLowerCase();
   }
 
+  var CARACTERES_OPERADOR = '=+-*/%<>!,:()[]{}.';
+
+  function esCaracterOperador(caracter) {
+    return caracter !== '' && CARACTERES_OPERADOR.indexOf(caracter) !== -1;
+  }
+
+  function normalizarCodigo(texto) {
+    if (typeof texto !== 'string') {
+      return '';
+    }
+    var recortado = texto.trim();
+    var resultado = '';
+    var i = 0;
+    while (i < recortado.length) {
+      var caracter = recortado.charAt(i);
+      if (caracter === '"' || caracter === "'") {
+        var cierre = caracter;
+        resultado += caracter;
+        i++;
+        while (i < recortado.length) {
+          var dentro = recortado.charAt(i);
+          resultado += dentro;
+          i++;
+          if (dentro === '\\' && i < recortado.length) {
+            resultado += recortado.charAt(i);
+            i++;
+          } else if (dentro === cierre) {
+            break;
+          }
+        }
+        continue;
+      }
+      if (/\s/.test(caracter)) {
+        var j = i;
+        while (j < recortado.length && /\s/.test(recortado.charAt(j))) {
+          j++;
+        }
+        var anterior = resultado.charAt(resultado.length - 1);
+        var siguiente = j < recortado.length ? recortado.charAt(j) : '';
+        if (resultado !== '' && !esCaracterOperador(anterior) && !esCaracterOperador(siguiente)) {
+          resultado += ' ';
+        }
+        i = j;
+        continue;
+      }
+      resultado += caracter;
+      i++;
+    }
+    return resultado;
+  }
+
   function esNumeroValido(texto) {
     if (typeof texto !== 'string') {
       return false;
@@ -34,6 +85,9 @@
     }
     if (regla === 'expresion') {
       return normalizarExpresion(entrada) === normalizarExpresion(correcta);
+    }
+    if (regla === 'codigo') {
+      return normalizarCodigo(entrada) === normalizarCodigo(correcta);
     }
     if (regla === 'numero') {
       if (!esNumeroValido(entrada) || !esNumeroValido(correcta)) {
@@ -140,6 +194,28 @@
     return { totalLecciones: totalLecciones, completadas: completadas, porcentaje: porcentaje };
   }
 
+  function calcularProgresoGlobal(cursos, resueltos) {
+    if (!Array.isArray(cursos)) {
+      return { totalLecciones: 0, completadas: 0, porcentaje: 0 };
+    }
+    var totalLecciones = 0;
+    var completadas = 0;
+    for (var i = 0; i < cursos.length; i++) {
+      var curso = cursos[i];
+      if (!curso || !Array.isArray(curso.lecciones)) {
+        continue;
+      }
+      totalLecciones += curso.lecciones.length;
+      for (var j = 0; j < curso.lecciones.length; j++) {
+        if (calcularLeccionCompletada(curso.id, curso.lecciones[j], resueltos)) {
+          completadas++;
+        }
+      }
+    }
+    var porcentaje = totalLecciones === 0 ? 0 : Math.round((completadas * 100) / totalLecciones);
+    return { totalLecciones: totalLecciones, completadas: completadas, porcentaje: porcentaje };
+  }
+
   function buscarLeccionPorId(cursos, leccionId) {
     if (!Array.isArray(cursos) || typeof leccionId !== 'string' || leccionId === '') {
       return null;
@@ -182,6 +258,7 @@
   var api = {
     normalizarTexto: normalizarTexto,
     normalizarExpresion: normalizarExpresion,
+    normalizarCodigo: normalizarCodigo,
     esNumeroValido: esNumeroValido,
     compararRespuesta: compararRespuesta,
     evaluarRespuesta: evaluarRespuesta,
@@ -192,6 +269,7 @@
     estaResuelto: estaResuelto,
     calcularLeccionCompletada: calcularLeccionCompletada,
     calcularProgresoCurso: calcularProgresoCurso,
+    calcularProgresoGlobal: calcularProgresoGlobal,
     buscarLeccionPorId: buscarLeccionPorId,
     parsearHash: parsearHash,
   };
