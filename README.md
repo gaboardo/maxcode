@@ -56,7 +56,7 @@ La evidencia de las pruebas funcionales en navegador (incluido el recorrido de l
 ├── index.html                  # Cáscara HTML, aviso <noscript> y carga de scripts
 ├── fuentes.css                 # @font-face para fuentes autoalojadas (OFL, WOFF2)
 ├── styles.css                  # Estilos Arcade, responsive y accesibles
-├── sw.js                       # Service worker cache-first (caché maxcode-v1)
+├── sw.js                       # Service worker cache-first (caché maxcode-1.0.0)
 ├── contenido.json              # Cursos, lecciones, ejercicios, pistas y mensajes
 ├── fuentes/
 │   ├── PressStart2P-400.woff2
@@ -110,9 +110,9 @@ La página **no ejecuta** el código ni el texto que escribe el usuario: solo lo
 
 ### Uso sin conexión
 
-`sw.js` cachea en la primera visita `./`, `./index.html`, `./styles.css`, `./contenido.json`, `./js/logica.js`, `./js/almacen.js` y `./js/app.js` en la caché `maxcode-v1`, responde primero desde caché y elimina cachés antiguas al activarse. `js/app.js` lo registra si el navegador lo soporta; si no, la página funciona igual con conexión.
+`sw.js` cachea en la primera visita `./`, `./index.html`, `./styles.css`, `./contenido.json`, `./js/logica.js`, `./js/almacen.js` y `./js/app.js` en la caché `maxcode-1.0.0`, responde primero desde caché y elimina cachés antiguas al activarse. `js/app.js` lo registra si el navegador lo soporta; si no, la página funciona igual con conexión.
 
-> **Si modificas archivos cacheados**, sube la versión de `CACHE` en `sw.js` (por ejemplo, `maxcode-v2`) para que los navegadores que ya visitaron el sitio descarguen los cambios.
+> **Si modificas archivos cacheados**, sube la versión de `CACHE` en `sw.js` (por ejemplo, `maxcode-1.1.0`) para que los navegadores que ya visitaron el sitio descarguen los cambios.
 
 ## Publicar en GitHub Pages
 
