@@ -51,3 +51,24 @@ Revisión final contra `specs/001-lecciones-cortas/spec.md`: RF-1 a RF-13, RNF-1
 - **GitHub Pages:** <https://gaboardo.github.io/maxcode/>. `index.html`, `styles.css`, `contenido.json`, `sw.js`, `js/logica.js`, `js/almacen.js`, `js/app.js`, `README.md`, `specs/001-lecciones-cortas/spec.md` y `.nojekyll` respondieron HTTP 200 y su SHA-256 coincidió con los archivos locales.
 - **Prueba sobre la URL publicada (pestaña nueva, HTTPS):** inicio en «0 % · 0 de 8 lecciones completadas» con las 8 lecciones «Pendiente»; service worker activo y controlando (`scope` `https://gaboardo.github.io/maxcode/`, caché `maxcode-v1` con `/maxcode/`, `/maxcode/index.html`, `/maxcode/styles.css`, `/maxcode/contenido.json`, `/maxcode/js/logica.js`, `/maxcode/js/almacen.js` y `/maxcode/js/app.js`); recursos solo del mismo origen. Se abrió la lección 1 y se resolvió con `BCA`, `14.0` y `12`: los 3 ejercicios quedaron «Resuelto ✓» y deshabilitados, la cabecera mostró «Lección completada ✓» y el inicio «13 % · 1 de 8 lecciones completadas» con la lección 1 «Completada ✓». Tras recargar se conservaron el 13 %, el estado y las 3 claves en `localStorage`, con el service worker controlando y la consola sin errores. Los datos de la pestaña de prueba se limpiaron al terminar.
 
+## Rediseño visual Arcade (T11–T12)
+
+### Pruebas automáticas
+- `node --test`: **39/39 en verde** tras el rediseño (la lógica pura y el almacenamiento no se tocaron).
+
+### Revisión antes de publicar (etapa 5.1)
+- **Estilo Arcade:** fuentes locales WOFF2 en `fuentes/` (Press Start 2P, Space Grotesk, JetBrains Mono, OFL) con `fuentes.css`; paleta noche/lima/coral; hero a dos columnas con arte decorativo; tarjetas con borde 2px y sombra dura 4px/4px; botones con tipografía pixel; barra de progreso estilo «nivel».
+- **Error detectado y corregido:** el texto del hero mostraba «undefined Sin instalar nada» por una propiedad inexistente en el JSON; se sustituyó por la frase fija aprobada («Aprende lógica de programación en lecciones cortas. Sin instalar nada.»).
+- **Error responsive detectado y corregido:** los container queries no se activaban (faltaba `container-type: inline-size` en `.contenedor`) y el hero forzaba un mínimo de 280px en la columna de arte, comprimiendo el texto a una letra por línea en móvil. Se añadieron `container-type: inline-size`, `min-width: 0` en hijos de grid/flex, `overflow-wrap: anywhere` en textos largos, `overflow-x: hidden` en `body` y una media query de respaldo `@media (max-width: 760px)`.
+- **Verificación visual a 375px y 320px:** hero en una columna, texto legible sin cortes por letra, botones a ancho completo, sin scroll horizontal; consola sin errores. Comprobado tanto en local como en la URL publicada mediante iframes de 375px y 320px.
+
+### Despliegue (etapa 5)
+- **Publicado:** commit `19dee6e` (rediseño), `2b85863` (fix responsive) y `4a43e77` (versionado semántico) en `main`.
+- **Service worker:** caché renombrada a `maxcode-1.1.0` (incluye `fuentes.css` y las 5 fuentes WOFF2 + `sw.js` con `CACHE = 'maxcode-1.1.0'` verificado en la URL publicada). El fix responsive en `styles.css` fue verificado también en la URL publicada (`container-type`, `@media (max-width: 760px)`, `overflow-x: hidden` presentes).
+- **Aprobación del cliente (etapa 5.5):** el autor confirmó en su celular que el sitio se ve correctamente tras limpiar el caché del service worker antiguo («listo, ya se solucionó»).
+
+### Mantenimiento (etapa 6)
+- Durante el rediseño se siguió el flujo SDD: primero se actualizaron `spec.md`, `plan.md` y `tasks.md`, luego el código, y al final se re-ejecutaron las pruebas (`node --test` 39/39) para no romper lo que ya funcionaba.
+- `MEMORY.md` registró las tareas T11–T12 y las decisiones (paleta Arcade, versionado semántico `maxcode-1.1.0`).
+- **Lección aprendida:** cualquier cambio en archivos cacheados exige renombrar `CACHE` en `sw.js`; si no se renombra, los navegadores que ya visitaron el sitio siguen sirviendo la versión antigua desde la caché del service worker.
+
