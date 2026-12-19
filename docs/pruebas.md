@@ -162,3 +162,27 @@ Publicación: por indicación del autor, T24 se ejecuta **sin `push`**: cambios 
 
 `node --test` al cerrar T24: **90/90 en verde**.
 
+## Correcciones posteriores a la implementación local de la spec 003
+
+### T25 — Barras de progreso reales y retiro de «PRESS START» (18/12/2026)
+
+Tras la revisión del autor con capturas se corrigieron dos incoherencias de interfaz, aprobadas por el autor el 18/12/2026:
+
+- **Barras de progreso llenas a 0 %/20 %:** `el()` en `js/app.js` no aplicaba la opción `estilo`, así que el `<i>` de cada barra se quedaba sin `width` y ocupaba el 100 %. Ahora aplica `elemento.style.cssText = String(opcionesUsadas.estilo)`; las dos barras (global y por curso) reciben su ancho real.
+- **«PRESS START» engañoso:** era un `<span class="arte-arcade__label">` decorativo sin acción dentro del arte del hero. Se elimina el texto y su CSS, y todo `.arte-arcade` queda con `aria-hidden="true"`.
+
+| Tarea | Pruebas | Resultado |
+| --- | --- | --- |
+| T25 | `tests/interfaz.test.js` (2 pruebas nuevas: `el()` con `estilo` y ancho de las dos barras; arte Arcade decorativo sin «PRESS START» ni `.arte-arcade__label`) | 92/92 en verde. |
+
+Evidencia en navegador (servidor local 8765; service worker antiguo desregistrado y caché limpiada; 1280 px):
+
+- **0 %:** las 3 barras (`role="progressbar"`) tienen `aria-valuenow="0"`, `<i style="width: 0%">` y ancho 0 px (antes el relleno medía 422/439/439 px).
+- **20 % Python / 11 % global:** barra global 46 px de 439 (11 %), Lógica 0 px de 447 (0 %) y Python 88 px de 447 (20 %), todas con `style` inline y ancho igual al esperado.
+- **«PRESS START»:** ya no aparece en el texto de la página; `.arte-arcade` tiene `aria-hidden="true"` y no existe `.arte-arcade__label`.
+- **Caché:** `maxcode-1.3.1` activa con 15 entradas y controlador activo; `maxcode-1.3.0` eliminada; consola limpia.
+
+`node --test` al cerrar T25: **92/92 en verde**.
+
+Pendiente de aprobación del autor: enmienda de RF-18/RF-22 de la spec 003 (Terminal transparente) y spec 004 (navegación por curso, sin barra lateral). Sin `push`.
+

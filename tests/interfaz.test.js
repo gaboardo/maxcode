@@ -17,9 +17,9 @@ test('el título de la página y el hero mencionan lógica de programación y Py
   assert.match(APP, /Tu ruta de aprendizaje/);
 });
 
-test('el service worker usa la caché maxcode-1.3.0', () => {
+test('el service worker usa la caché maxcode-1.3.1', () => {
   const SW = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
-  assert.match(SW, /var CACHE = 'maxcode-1\.3\.0'/);
+  assert.match(SW, /var CACHE = 'maxcode-1\.3\.1'/);
 });
 
 test('la cáscara incluye sidebar, telón, botón Cursos, diálogo de atajos y los scripts en orden', () => {
@@ -262,4 +262,26 @@ test('Reiniciar pide confirmación, vuelve al texto estable y no toca el progres
   const bloque = APP.slice(inicio, fin);
   assert.ok(inicio > -1 && fin > inicio);
   assert.doesNotMatch(bloque, /guardarProgreso|agregarResuelto|localStorage/);
+});
+
+test('el() aplica la opción estilo y las dos barras de progreso reciben su ancho', () => {
+  const inicio = APP.indexOf('function el(etiqueta, opciones, hijos)');
+  const fin = APP.indexOf('function numeroLeccion(', inicio);
+  assert.ok(inicio > -1 && fin > inicio);
+  const bloque = APP.slice(inicio, fin);
+  assert.match(bloque, /opcionesUsadas\.estilo/);
+  assert.match(bloque, /elemento\.style\.cssText = String\(opcionesUsadas\.estilo\)/);
+  const barras = APP.match(/el\('i', \{ estilo: 'width:' \+ avance\.porcentaje \+ '%' \}\)/g) || [];
+  assert.equal(barras.length, 2);
+});
+
+test('el arte Arcade es decorativo: sin «PRESS START» y oculto a lectores de pantalla', () => {
+  const inicio = APP.indexOf('function crearArteHero()');
+  const fin = APP.indexOf('/* ---------- Barra lateral fija', inicio);
+  assert.ok(inicio > -1 && fin > inicio);
+  const bloque = APP.slice(inicio, fin);
+  assert.match(bloque, /var arte = el\('div', \{ clase: 'arte-arcade', atributos: \{ 'aria-hidden': 'true' \} \}, \[/);
+  assert.doesNotMatch(bloque, /PRESS START/);
+  assert.doesNotMatch(bloque, /arte-arcade__label/);
+  assert.doesNotMatch(CSS, /\.arte-arcade__label/);
 });

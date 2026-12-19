@@ -724,18 +724,6 @@ main {
 .arte-arcade__star--a { top: 8%; right: 14%; }
 .arte-arcade__star--b { bottom: 18%; left: 8%; color: var(--mc-accent-dim); font-size: 18px; }
 
-.arte-arcade__label {
-  position: absolute;
-  bottom: 3%;
-  left: 50%;
-  color: var(--mc-muted);
-  font-family: var(--mc-pixel);
-  font-size: 7px;
-  letter-spacing: 0.08em;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
 /* Sección de cursos / lecciones */
 .seccion-cursos {
   margin-top: 8px;
@@ -1653,7 +1641,6 @@ main {
   .arte-arcade__tile { width: 126px; height: 126px; }
   .arte-arcade__tile strong { font-size: 36px; }
   .arte-arcade__chip { padding: 7px 8px; font-size: 6px; }
-  .arte-arcade__label { font-size: 6px; }
   .arte-arcade__star--a { font-size: 24px; }
   .arte-arcade__star--b { font-size: 14px; }
 }

@@ -37,6 +37,9 @@
     if (opcionesUsadas.texto !== undefined) {
       elemento.textContent = opcionesUsadas.texto;
     }
+    if (opcionesUsadas.estilo) {
+      elemento.style.cssText = String(opcionesUsadas.estilo);
+    }
     if (opcionesUsadas.atributos) {
       Object.keys(opcionesUsadas.atributos).forEach(function (nombre) {
         var valor = opcionesUsadas.atributos[nombre];
@@ -67,7 +70,7 @@
 
   function crearArteHero() {
     var contenedorArte = el('div', { clase: 'hero__arte' });
-    var arte = el('div', { clase: 'arte-arcade' }, [
+    var arte = el('div', { clase: 'arte-arcade', atributos: { 'aria-hidden': 'true' } }, [
       el('div', { clase: 'arte-arcade__grid', atributos: { 'aria-hidden': 'true' } }),
       el('div', { clase: 'arte-arcade__tile' }, [
         el('small', { texto: 'NIVEL' }),
@@ -79,7 +82,6 @@
       el('span', { clase: 'arte-arcade__chip arte-arcade__chip--c', texto: '12' }),
       el('span', { clase: 'arte-arcade__star arte-arcade__star--a', atributos: { 'aria-hidden': 'true' }, texto: '✦' }),
       el('span', { clase: 'arte-arcade__star arte-arcade__star--b', atributos: { 'aria-hidden': 'true' }, texto: '✦' }),
-      el('span', { clase: 'arte-arcade__label', texto: 'PRESS START' }),
     ]);
     contenedorArte.appendChild(arte);
     return contenedorArte;
