@@ -2,11 +2,11 @@
 
 Página web estática para aprender a programar con **lecciones cortas, ejemplos y ejercicios que se corrigen solos**. El avance se guarda en el propio navegador, sin cuentas ni servidor.
 
-> Proyecto final de **Introducción a la Programación**. Versión actual **1.4.0**: dos cursos — **Lógica de programación** (8 lecciones × 3 ejercicios = 24) y **Python básico** (10 lecciones × 3 ejercicios = 30); 54 ejercicios en total. Contenido y mensajes redactados con ayuda de IA, revisados y aprobados por el autor. **Estilo visual:** Arcade (inspirado en cultura 8-bit/retro-gaming, paleta de alto contraste, acentos pixel).
+> Proyecto final de **Introducción a la Programación**. Versión actual **1.4.1**: dos cursos — **Lógica de programación** (8 lecciones × 3 ejercicios = 24) y **Python básico** (10 lecciones × 3 ejercicios = 30); 54 ejercicios en total. Contenido y mensajes redactados con ayuda de IA, revisados y aprobados por el autor. **Estilo visual:** Arcade (inspirado en cultura 8-bit/retro-gaming, paleta de alto contraste, acentos pixel).
 
 **Sitio publicado:** <https://gaboardo.github.io/maxcode/> · **Repositorio:** <https://github.com/gaboardo/maxcode>
 
-## Qué incluye la versión 1.4.0
+## Qué incluye la versión 1.4.1
 
 - **Terminal transparente (18/12/2026):** al pulsar «▶ Ejecutar» en Python, la Terminal muestra en orden «Programa ejecutado» con el programa completo, «Entrada simulada: <valores>» si el ejercicio declara entrada y «Salida» con la salida, el error en español o «(El código se ejecutó sin errores y sin salida)». El editor sigue mostrando solo la línea del alumno.
 - **Navegación sin barra lateral (18/12/2026):** se eliminaron la barra lateral fija, el drawer, el telón y el botón «Cursos». La cabecera con la marca «Maxcode» (enlace al inicio) queda visible en todos los anchos y el contenido ocupa una sola columna.
@@ -35,7 +35,7 @@ Página web estática para aprender a programar con **lecciones cortas, ejemplos
 - **Intérprete Python propio** en `js/python.js` (sin `eval`/`new Function`, sin red, testeable con `node --test`): subconjunto del curso (literales, operadores, listas, variables, control, funciones integradas, ámbito), catálogo de errores en español, límites 20 000 pasos / 10 000 salida.
 - **Metadatos técnicos en `contenido.json`**: `archivoEditor`/`lenguaje` por curso; `ejecucion` (plantilla `{{codigo}}`, `entrada` opcional, `salida` exacta) en los 30 ejercicios de Python.
 - Progreso guardado en `localStorage` (clave `maxcode_progreso_v1`); se conserva al recargar. Cada ejercicio identificado como `cursoId/leccionId/ejercicioId` para avance independiente por curso.
-- **Uso sin conexión** tras la primera visita: service worker `sw.js` (caché `maxcode-1.4.0` con 15 entradas: HTML, CSS, fuentes, `contenido.json`, `js/logica.js`, `js/almacen.js`, `js/python.js`, `js/editor.js`, `js/app.js`), cache-first, limpieza de versiones antiguas.
+- **Uso sin conexión** tras la primera visita: service worker `sw.js` (caché `maxcode-1.4.1` con 15 entradas: HTML, CSS, fuentes, `contenido.json`, `js/logica.js`, `js/almacen.js`, `js/python.js`, `js/editor.js`, `js/app.js`), cache-first, limpieza de versiones antiguas.
 - Diseño **Arcade** adaptable desde 320 px: hero a dos columnas, tarjetas con bordes duros y sombras "hard", botones con tipografía pixel, foco visible lima, mensajes en vivo, `prefers-reduced-motion` respetado.
 - Todo en español y con HTML, CSS y JavaScript puros: sin frameworks, librerías, npm, bundler, backend, base de datos ni recursos externos (fuentes autoalojadas OFL).
 
@@ -67,10 +67,10 @@ Las pruebas usan el runner incluido en Node (`node:test`), sin dependencias. Cub
 - `tests/almacen.test.js`: lectura y escritura defensiva en `localStorage` (datos ausentes, corruptos o bloqueados).
 - `tests/python.test.js`: intérprete Python propio (expresiones, precedencia, textos, listas, variables, `print`, `int`, `str`, `input`, `if`/`elif`/`else`, `for`/`range`, `def`/`return`/`pass`, ámbito, las 30 ejecuciones de `contenido.json` dan su salida exacta y `ok === true`, catálogo de errores y límites).
 - `tests/editor.test.js`: transformaciones puras del editor (`indentar`, `desindentar`, `nuevaLinea`, `alternarComentario`, `moverLineas`, `autoCerrar`, `tokenizarPython`).
-- `tests/sw.test.js`: caché `maxcode-1.4.0` con 15 entradas (incluidos `./js/python.js` y `./js/editor.js`), limpieza de `maxcode-1.3.1` y versiones anteriores, y registro desde `js/app.js`.
-- `tests/interfaz.test.js`: regresión estática de la interfaz 1.4.0 (cáscara sin sidebar/drawer/telón/botón «Cursos», cabecera con marca, inicio con tarjetas de dos acciones «Iniciar»/«Continuar» + «Ver lecciones», vista de curso `#/curso/<id>`, enlace «← {nombre del curso}», barras de progreso con ancho real, Terminal transparente con «Programa ejecutado»/«Entrada simulada»/«Salida», lección tipo IDE 40/60, editor con pestaña/números/línea activa/resaltado Python, botones `▶ Ejecutar`/`Comprobar`/`Reiniciar`/`Atajos`/`Anterior`/`Siguiente`, diálogo de atajos con filas aprobadas, `aria-live`/`role="status"`, uso de `MaxcodePython.ejecutar`/`MaxcodeEditor`, adorno Arcade decorativo sin «PRESS START», caché 1.4.0, ausencia de `eval`/`new Function`).
+- `tests/sw.test.js`: caché `maxcode-1.4.1` con 15 entradas (incluidos `./js/python.js` y `./js/editor.js`), limpieza de `maxcode-1.4.0` y versiones anteriores, y registro desde `js/app.js`.
+- `tests/interfaz.test.js`: regresión estática de la interfaz 1.4.1 (cáscara sin sidebar/drawer/telón/botón «Cursos», cabecera con marca, inicio con tarjetas de dos acciones «Iniciar»/«Continuar» + «Ver lecciones», vista de curso `#/curso/<id>`, enlace «← {nombre del curso}», barras de progreso con ancho real, Terminal transparente con «Programa ejecutado»/«Entrada simulada»/«Salida», lección tipo IDE 40/60, editor con pestaña/números/línea activa/resaltado Python, botones `▶ Ejecutar`/`Comprobar`/`Reiniciar`/`Atajos`/`Anterior`/`Siguiente`, diálogo de atajos con filas aprobadas, `aria-live`/`role="status"`, uso de `MaxcodePython.ejecutar`/`MaxcodeEditor`, adorno Arcade decorativo sin «PRESS START», caché 1.4.1, ausencia de `eval`/`new Function`).
 
-Resultado esperado: **99 pruebas en verde** (0 fallos).
+Resultado esperado: **100 pruebas en verde** (0 fallos).
 
 La evidencia de las pruebas funcionales en navegador (incluido el recorrido de los criterios de aceptación CA-1 a CA-31) está en [`docs/pruebas.md`](docs/pruebas.md).
 
@@ -81,7 +81,7 @@ La evidencia de las pruebas funcionales en navegador (incluido el recorrido de l
 ├── index.html                  # Cáscara HTML, aviso <noscript> y carga de scripts
 ├── fuentes.css                 # @font-face para fuentes autoalojadas (OFL, WOFF2)
 ├── styles.css                  # Estilos Arcade, responsive y accesibles
-├── sw.js                       # Service worker cache-first (caché maxcode-1.4.0)
+├── sw.js                       # Service worker cache-first (caché maxcode-1.4.1)
 ├── contenido.json              # Cursos, lecciones, ejercicios, pistas, mensajes y metadatos técnicos
 ├── fuentes/
 │   ├── PressStart2P-400.woff2
@@ -156,9 +156,9 @@ La corrección de un ejercicio **no ejecuta** el texto del alumno: lo compara co
 
 ### Uso sin conexión
 
-`sw.js` cachea en la primera visita `./`, `./index.html`, `./fuentes.css`, `./styles.css`, `./contenido.json`, las 5 fuentes WOFF2, `./js/logica.js`, `./js/almacen.js`, `./js/python.js`, `./js/editor.js` y `./js/app.js` en la caché `maxcode-1.4.0` (15 entradas), responde primero desde caché y elimina cachés antiguas (como `maxcode-1.3.1`) al activarse. `js/app.js` lo registra si el navegador lo soporta; si no, la página funciona igual con conexión.
+`sw.js` cachea en la primera visita `./`, `./index.html`, `./fuentes.css`, `./styles.css`, `./contenido.json`, las 5 fuentes WOFF2, `./js/logica.js`, `./js/almacen.js`, `./js/python.js`, `./js/editor.js` y `./js/app.js` en la caché `maxcode-1.4.1` (15 entradas), responde primero desde caché y elimina cachés antiguas (como `maxcode-1.4.0`) al activarse. `js/app.js` lo registra si el navegador lo soporta; si no, la página funciona igual con conexión.
 
-> **Si modificas archivos cacheados**, sube la versión de `CACHE` en `sw.js` (por ejemplo, `maxcode-1.4.1`) para que los navegadores que ya visitaron el sitio descarguen los cambios.
+> **Si modificas archivos cacheados**, sube la versión de `CACHE` en `sw.js` (por ejemplo, `maxcode-1.4.2`) para que los navegadores que ya visitaron el sitio descarguen los cambios.
 
 ## Publicar en GitHub Pages
 

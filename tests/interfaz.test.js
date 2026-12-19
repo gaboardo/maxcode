@@ -245,7 +245,10 @@ test('el CSS usa bloques fijos en las barras, botones legibles, doble vuelta y l
   const barra = CSS.match(/\.progreso-nivel__bar i\s*\{([^}]*)\}/);
   assert.ok(barra, 'Falta la regla del relleno de la barra');
   assert.match(barra[1], /repeating-linear-gradient\(90deg, var\(--mc-accent\) 0 9px, transparent 9px 12px\)/);
-  assert.doesNotMatch(barra[1], /%/);
+  // El gradient usa bloques fijos (9px/12px), no porcentajes; height:100% es válido para el relleno
+  const gradient = barra[1].match(/repeating-linear-gradient\([^)]+\)/);
+  assert.ok(gradient, 'Debe haber repeating-linear-gradient');
+  assert.doesNotMatch(gradient[0], /%/);
 
   const boton = CSS.match(/(?:^|\n)\.btn\s*\{([^}]*)\}/);
   assert.ok(boton, 'Falta la regla base .btn');

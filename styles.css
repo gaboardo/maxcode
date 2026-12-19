@@ -121,6 +121,112 @@ body {
   container-type: inline-size;
 }
 
+/* Tema claro/oscuro */
+:root {
+  --mc-bg: #0a0f24;
+  --mc-ink: #f5f1e6;
+  --mc-muted: #9aa6cf;
+  --mc-surface: #141d3f;
+  --mc-line: #2b3a72;
+  --mc-accent: #c6ff4a;
+  --mc-accent-ink: #0a0f24;
+  --mc-accent-dim: #7cd4ff;
+  --mc-error: #ff7a59;
+  --mc-error-ink: #0a0f24;
+  --mc-aviso: #ffd166;
+  --mc-aviso-ink: #0a0f24;
+  --mc-shadow: #050814;
+  --mc-shadow-hard: 4px 4px 0 var(--mc-shadow);
+  --mc-shadow-hard-hover: 6px 6px 0 var(--mc-shadow);
+  --mc-editor-bg: #070b1b;
+  --mc-editor-line: #1b2a55;
+  --mc-editor-font: 13px;
+  --mc-editor-linea: 21px;
+  --mc-token-clave: #7cd4ff;
+  --mc-token-funcion: #ffd166;
+  --mc-token-cadena: #c6ff4a;
+  --mc-token-numero: #ff7a59;
+  --mc-token-comentario: #93a2cf;
+  --mc-token-operador: #f5f1e6;
+  --mc-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --mc-body: "Space Grotesk", "Segoe UI", sans-serif;
+  --mc-mono: "JetBrains Mono", Consolas, monospace;
+  --mc-pixel: "Press Start 2P", monospace;
+  --mc-radius: 8px;
+  --mc-radius-sm: 4px;
+  --mc-btn-h: 48px;
+  --mc-shadow-hard: 4px 4px 0 var(--mc-shadow);
+  --mc-shadow-hard-hover: 6px 6px 0 var(--mc-shadow);
+  --mc-bg-light: #f5f1e6;
+  --mc-bg-dark: #0a0f24;
+  --mc-ink-light: #0a0f24;
+  --mc-ink-dark: #f5f1e6;
+  --mc-muted-light: #9aa6cf;
+  --mc-muted-dark: #7aa6cf;
+}
+
+/* Modo oscuro persistido */
+html[data-tema="oscuro"] {
+  --mc-bg: var(--mc-bg-dark);
+  --mc-ink: var(--mc-ink-dark);
+  --mc-muted: var(--mc-muted-dark);
+  --mc-surface: #1a223e;
+  --mc-line: #3a4f7a;
+  --mc-accent: #a3e469;
+  --mc-accent-ink: #0a0f24;
+}
+
+/* Botón de tema en la cabecera */
+.cabecera__tema {
+  position: absolute;
+  right: clamp(12px, 3cqi, 24px);
+  top: clamp(12px, 3cqi, 24px);
+  z-index: 10;
+  padding: 6px 12px;
+  border: 2px solid var(--mc-line);
+  border-radius: var(--mc-radius-sm);
+  background: transparent;
+  color: var(--mc-ink);
+  font-family: var(--mc-pixel);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+  min-width: 32px;
+  text-align: center;
+}
+
+.cabecera__tema:hover {
+  border-color: var(--mc-accent);
+  color: var(--mc-accent);
+}
+
+.cabecera__tema:focus-visible {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: 2px;
+}
+
+.cabecera__tema .cabecera__tema-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+
+.cabecera__tema-texto {
+  font-size: 10px;
+  line-height: 1;
+  display: inline-block;
+}
+
+/* Cuando hay tema oscuro, cambiar el texto */
+html[data-tema="oscuro"] .cabecera__tema-texto {
+  content: "Modo claro";
+}
+
 /* Foco visible global */
 :focus-visible {
   outline: 2px solid var(--mc-accent);
