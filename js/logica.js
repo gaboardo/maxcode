@@ -286,24 +286,74 @@
     return null;
   }
 
+  function cursoTieneProgreso(curso, resueltos) {
+    if (!curso || typeof curso !== 'object' ||
+        typeof curso.id !== 'string' || curso.id === '' ||
+        !Array.isArray(curso.lecciones) || !Array.isArray(resueltos)) {
+      return false;
+    }
+    if (resueltos.length === 0) {
+      return false;
+    }
+    var resueltosSet = new Set();
+    for (var r = 0; r < resueltos.length; r++) {
+      if (typeof resueltos[r] === 'string') {
+        resueltosSet.add(resueltos[r]);
+      }
+    }
+    for (var i = 0; i < curso.lecciones.length; i++) {
+      var leccion = curso.lecciones[i];
+      if (!leccion || !Array.isArray(leccion.ejercicios)) {
+        continue;
+      }
+      for (var j = 0; j < leccion.ejercicios.length; j++) {
+        var ejercicio = leccion.ejercicios[j];
+        if (!ejercicio) {
+          continue;
+        }
+        var clave = claveEjercicio(curso.id, leccion.id, ejercicio.id);
+        if (clave !== '' && resueltosSet.has(clave)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function buscarCursoPorId(cursos, cursoId) {
+    if (!Array.isArray(cursos) || typeof cursoId !== 'string' || cursoId === '') {
+      return null;
+    }
+    for (var i = 0; i < cursos.length; i++) {
+      var curso = cursos[i];
+      if (curso && typeof curso === 'object' && curso.id === cursoId) {
+        return curso;
+      }
+    }
+    return null;
+  }
+
   function parsearHash(hash) {
     if (typeof hash !== 'string') {
       return { vista: 'inicio' };
     }
-    var coincidencia = /^#\/leccion\/([^/]+)$/.exec(hash);
+    var coincidencia = /^#\/(leccion|curso)\/([^/]+)$/.exec(hash);
     if (!coincidencia) {
       return { vista: 'inicio' };
     }
-    var leccionId;
+    var id;
     try {
-      leccionId = decodeURIComponent(coincidencia[1]);
+      id = decodeURIComponent(coincidencia[2]);
     } catch (error) {
       return { vista: 'inicio' };
     }
-    if (leccionId === '') {
+    if (id === '') {
       return { vista: 'inicio' };
     }
-    return { vista: 'leccion', leccionId: leccionId };
+    if (coincidencia[1] === 'curso') {
+      return { vista: 'curso', cursoId: id };
+    }
+    return { vista: 'leccion', leccionId: id };
   }
 
   var api = {
@@ -324,6 +374,8 @@
     buscarPrimeraLeccionPendiente: buscarPrimeraLeccionPendiente,
     indiceEjercicioInicial: indiceEjercicioInicial,
     buscarLeccionPorId: buscarLeccionPorId,
+    buscarCursoPorId: buscarCursoPorId,
+    cursoTieneProgreso: cursoTieneProgreso,
     parsearHash: parsearHash,
   };
 

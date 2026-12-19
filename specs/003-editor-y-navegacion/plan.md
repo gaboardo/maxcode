@@ -1,7 +1,7 @@
 # Plan 003 — Experiencia tipo editor: barra lateral fija, lección con editor y terminal
 
-Estado: **aprobado por el autor** (18/12/2026), incluidos los textos nuevos y el catálogo de errores
-Spec: [`spec.md`](spec.md) — aprobada por el autor (18/12/2026), incluida la enmienda del principio 7 de la constitución
+Estado: **aprobado por el autor** (18/12/2026), incluidos los textos nuevos y el catálogo de errores; **enmienda 01 de Terminal transparente aprobada** el 18/12/2026 (sección 13)
+Spec: [`spec.md`](spec.md) — aprobada por el autor (18/12/2026), incluida la enmienda del principio 7 de la constitución y la [enmienda 01](enmienda-terminal-transparente.md) de Terminal transparente
 Constitución: [`docs/constitution.md`](../../docs/constitution.md) (principio 7 enmendado)
 
 ## 1. Resumen de la solución
@@ -365,3 +365,25 @@ Cada tarea de lógica termina con `node --test` en verde; cada tarea de interfaz
 - Plan y tareas requieren aprobación explícita del autor antes de pasar a implementación (T17).
 - Los textos nuevos de la sección 7 y el catálogo de errores de la sección 5.3 se consideran aprobados junto con el plan; cualquier cambio posterior se consulta.
 - La publicación (push a `main` y verificación en GitHub Pages) sigue en pausa por indicación del autor; T24 deja commit local y la publicación queda pendiente de autorización.
+
+## 13. Enmienda 01 — Terminal transparente (aprobada el 18/12/2026, T26)
+
+Spec: [`enmienda-terminal-transparente.md`](enmienda-terminal-transparente.md) (aprobada por el autor el 18/12/2026, incluidos los textos `Programa ejecutado`, `Salida` y `Entrada simulada: <valores>`). La spec 004 sustituye la navegación lateral y el inicio, no esta enmienda.
+
+### 13.1 Cambios
+
+- **`js/app.js` — `mostrarResultadoPython(resultado, programa, entrada)`:** recibe el programa ejecutado y la entrada simulada desde `ejecutarPythonActual()` (que ya construye `programa` y `entrada`). En `.terminal__salida` pinta, en orden:
+  1. `<p class="terminal__etiqueta">Programa ejecutado</p>` y `<pre class="terminal__programa">` con `programa` completo (plantilla con el código del alumno, tal cual).
+  2. Si `entrada` tiene valores: `<p class="terminal__entrada">Entrada simulada: <valores unidos por ", "></p>`. Si la lista está vacía o no es arreglo, no se pinta.
+  3. `<p class="terminal__etiqueta">Salida</p>` y el resultado: líneas de salida (`partirLineas`, cada una en `.terminal__linea`), o la salida parcial + `.terminal__linea--error` con el error en español, o `.terminal__linea` con «(El código se ejecutó sin errores y sin salida)».
+- **Se conserva:** ayuda inicial, «Reiniciar» (vuelve a la ayuda), `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, el intérprete, las plantillas, las entradas simuladas y las salidas de `contenido.json`. Lógica no cambia.
+- **`styles.css`:** `.terminal__etiqueta` (etiqueta pequeña en acento con contraste AA), `.terminal__programa` (monoespaciado, `white-space: pre`, fondo oscuro, borde izquierdo y `overflow-x: auto` para scroll horizontal interno sin ensanchar la página), `.terminal__entrada` (monoespaciado, color de aviso AA, `overflow-wrap: anywhere`).
+
+### 13.2 Pruebas
+
+- **`tests/interfaz.test.js`** (primero en rojo): la Terminal pinta «Programa ejecutado» → programa (`terminal__programa`) → «Entrada simulada: » (si hay valores) → «Salida» → salida/error/mensaje sin salida; `mostrarResultadoPython` recibe `programa` y `entrada`; CSS con las clases nuevas y scroll horizontal interno.
+- **Navegador:** `py-print/1.1` (`print("Hola")` → programa + Salida/Hola), `py-variables/2.3` (`jugador = "Ana"` → programa de dos líneas + Salida/Ana), `py-input/5.1` (`ciudad = input()` → programa + «Entrada simulada: Madrid» + Salida/Madrid), error de sintaxis (programa + error bajo Salida), reiniciar y Lógica sin cambios; 320 px sin scroll horizontal de página; consola limpia.
+
+### 13.3 Tarea
+
+- **T26** en `tasks.md`: Terminal transparente (tests → código → `node --test` → navegador → marcar). La caché se sube a `maxcode-1.4.0` en T29 junto con la spec 004; si se implementara sola, sería `maxcode-1.3.2`.

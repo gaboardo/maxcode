@@ -2,6 +2,12 @@
 
 Estado: **aprobada por el autor** (18/12/2026), incluida la enmienda del principio 7 de la constitución
 
+> **Actualizaciones aprobadas por el autor el 18/12/2026:**
+> - **Enmienda 01 — Terminal transparente** ([`enmienda-terminal-transparente.md`](enmienda-terminal-transparente.md)): enmienda RF-18, RF-22 y CA-22. Al pulsar `▶ Ejecutar` en Python, la Terminal muestra el programa ejecutado, la entrada simulada (si existe) y la salida o el error. El resto de la Terminal no cambia.
+> - **Spec 004 — Navegación por curso sin barra lateral** ([`../004-navegacion-por-curso/spec.md`](../004-navegacion-por-curso/spec.md)): sustituye RF-1–RF-4, las menciones a la barra lateral en RF-6, RF-9, RNF-5 y CA-24, el caso límite del drawer, CA-17 y CA-18 (pasan a CA-27, CA-28 y CA-30) y RNF-7 (caché `maxcode-1.4.0`); amplía RF-5 con `#/curso/<id>`. El resto de esta spec (lección tipo IDE, editor, atajos, Terminal con la enmienda 01, intérprete y metadatos) sigue vigente.
+>
+> Los requisitos y textos nuevos están en la enmienda 01 y en la spec 004; las tareas T26–T29 se ejecutan después de T25.
+
 ## Contexto y objetivo
 
 La spec 002 dejó el inicio con tarjetas apiladas que listan todas las lecciones y la vista de lección con los 3 ejercicios a la vez en campos de texto simples. El autor revisó la versión local y pidió acercarla a Codedex:

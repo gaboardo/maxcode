@@ -23,6 +23,8 @@ const {
   buscarPrimeraLeccionPendiente,
   indiceEjercicioInicial,
   buscarLeccionPorId,
+  buscarCursoPorId,
+  cursoTieneProgreso,
   parsearHash,
 } = logica;
 
@@ -507,6 +509,97 @@ test('parsearHash reconoce la ruta de lección y trata todo lo demás como inici
   for (const hash of inicios) {
     assert.deepEqual(parsearHash(hash), { vista: 'inicio' }, 'Debe ser inicio: ' + JSON.stringify(hash));
   }
+});
+
+test('parsearHash reconoce la ruta de curso y rechaza ids vacíos, mal codificados o rutas con segmentos extra', () => {
+  assert.deepEqual(parsearHash('#/curso/python'), { vista: 'curso', cursoId: 'python' });
+  assert.deepEqual(parsearHash('#/curso/logica'), { vista: 'curso', cursoId: 'logica' });
+  assert.deepEqual(parsearHash('#/curso/con%20espacio'), { vista: 'curso', cursoId: 'con espacio' });
+  assert.deepEqual(parsearHash('#/curso/funci%C3%B3n'), { vista: 'curso', cursoId: 'función' });
+  assert.deepEqual(parsearHash('#/leccion/algoritmos'), { vista: 'leccion', leccionId: 'algoritmos' });
+
+  const inicios = [
+    '#/curso',
+    '#/curso/',
+    '#/curso/a/b',
+    '#/curso/python/',
+    '#/curso/%E0%A4%A',
+    '#/curso/%',
+    '#/curso//',
+    '/curso/python',
+    'curso/python',
+    '#/cursos/python',
+    '#/curso',
+    '#/leccion',
+    '#/',
+    '',
+    undefined,
+    null,
+  ];
+  for (const hash of inicios) {
+    assert.deepEqual(parsearHash(hash), { vista: 'inicio' }, 'Debe ser inicio: ' + JSON.stringify(hash));
+  }
+});
+
+test('cursoTieneProgreso indica si hay al menos un ejercicio actual del curso resuelto', () => {
+  const python = contenido.cursos[1];
+  const logica = contenido.cursos[0];
+  const clavesPython = clavesDeLeccion('python', python.lecciones[0]);
+
+  assert.equal(cursoTieneProgreso(python, []), false);
+  assert.equal(cursoTieneProgreso(python, null), false);
+  assert.equal(cursoTieneProgreso(python, undefined), false);
+  assert.equal(cursoTieneProgreso(python, 'python/py-print/1.1'), false);
+  assert.equal(cursoTieneProgreso(python, {}), false);
+
+  assert.equal(cursoTieneProgreso(python, [clavesPython[0]]), true);
+  assert.equal(cursoTieneProgreso(python, [clavesPython[1]]), true);
+  assert.equal(cursoTieneProgreso(python, clavesPython), true);
+  assert.equal(cursoTieneProgreso(python, ['otra/clave/1', ...clavesPython]), true);
+
+  assert.equal(cursoTieneProgreso(python, ['python/py-print/9.9']), false);
+  assert.equal(cursoTieneProgreso(python, ['python/no-existe/1.1']), false);
+  assert.equal(cursoTieneProgreso(python, ['python/py-print/1.1/extra']), false);
+  assert.equal(cursoTieneProgreso(python, clavesDeLeccion('logica', logica.lecciones[0])), false);
+  assert.equal(cursoTieneProgreso(python, ['basura', '']), false);
+
+  assert.equal(cursoTieneProgreso({ id: 'python', lecciones: [{ id: 'py-print', ejercicios: [] }] }, clavesPython), false);
+  assert.equal(cursoTieneProgreso(null, clavesPython), false);
+  assert.equal(cursoTieneProgreso({}, clavesPython), false);
+  assert.equal(cursoTieneProgreso({ id: '', lecciones: [{ id: 'l', ejercicios: [{ id: 'e' }] }] }, ['/l/e']), false);
+  assert.equal(cursoTieneProgreso({ id: 'x', lecciones: null }, ['x/l/e']), false);
+  assert.equal(cursoTieneProgreso({ id: 'x', lecciones: [null, { id: 'l', ejercicios: [null] }] }, ['x/l/e']), false);
+
+  const sintetico = {
+    id: 'demo',
+    lecciones: [null, { id: 'basica', ejercicios: [{ id: 'a' }, { id: 'b' }] }],
+  };
+  assert.equal(cursoTieneProgreso(sintetico, ['demo/basica/b']), true);
+  assert.equal(cursoTieneProgreso(sintetico, ['demo/otra/a']), false);
+});
+
+test('buscarCursoPorId devuelve el primer curso con ese id o null sin romper con datos inválidos', () => {
+  assert.equal(buscarCursoPorId(contenido.cursos, 'logica'), contenido.cursos[0]);
+  assert.equal(buscarCursoPorId(contenido.cursos, 'python'), contenido.cursos[1]);
+
+  assert.equal(buscarCursoPorId(contenido.cursos, 'inexistente'), null);
+  assert.equal(buscarCursoPorId(contenido.cursos, ''), null);
+  assert.equal(buscarCursoPorId(contenido.cursos, 'Python'), null);
+  assert.equal(buscarCursoPorId(contenido.cursos, ' python'), null);
+  assert.equal(buscarCursoPorId(contenido.cursos, undefined), null);
+  assert.equal(buscarCursoPorId(contenido.cursos, null), null);
+  assert.equal(buscarCursoPorId(contenido.cursos, 42), null);
+
+  assert.equal(buscarCursoPorId(null, 'python'), null);
+  assert.equal(buscarCursoPorId(undefined, 'python'), null);
+  assert.equal(buscarCursoPorId({}, 'python'), null);
+  assert.equal(buscarCursoPorId([], 'python'), null);
+  assert.equal(buscarCursoPorId([null, { id: 'roto' }, undefined], 'python'), null);
+
+  const lista = [null, { id: 'roto' }, { id: 'comun', nombre: 'Primero' }, { id: 'comun', nombre: 'Segundo' }];
+  const primero = buscarCursoPorId(lista, 'comun');
+  assert.equal(primero.nombre, 'Primero');
+  assert.equal(buscarCursoPorId(lista, 'roto').id, 'roto');
 });
 
 test('buscarPrimeraLeccionPendiente devuelve la primera lección sin completar entre los cursos', () => {

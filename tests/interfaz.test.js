@@ -17,15 +17,22 @@ test('el título de la página y el hero mencionan lógica de programación y Py
   assert.match(APP, /Tu ruta de aprendizaje/);
 });
 
-test('el service worker usa la caché maxcode-1.3.1', () => {
+test('el service worker usa la caché maxcode-1.4.0', () => {
   const SW = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
-  assert.match(SW, /var CACHE = 'maxcode-1\.3\.1'/);
+  assert.match(SW, /var CACHE = 'maxcode-1\.4\.0'/);
 });
 
-test('la cáscara incluye sidebar, telón, botón Cursos, diálogo de atajos y los scripts en orden', () => {
-  assert.match(HTML, /<aside id="barra-lateral" class="barra-lateral" aria-label="Cursos y lecciones"><\/aside>/);
-  assert.match(HTML, /<div id="telon" class="telon" hidden><\/div>/);
-  assert.match(HTML, /<button id="boton-cursos"[^>]*aria-controls="barra-lateral"[^>]*aria-expanded="false"[^>]*>Cursos<\/button>/);
+test('la cáscara no tiene barra lateral, telón ni botón Cursos; conserva cabecera con marca, diálogo y scripts', () => {
+  assert.doesNotMatch(HTML, /barra-lateral/);
+  assert.doesNotMatch(HTML, /id="telon"/);
+  assert.doesNotMatch(HTML, /boton-cursos/);
+  assert.doesNotMatch(HTML, /btn--menu/);
+  assert.doesNotMatch(HTML, />Cursos<\/button>/);
+
+  assert.match(
+    HTML,
+    /<header class="cabecera">\s*<a class="marca" href="#\/" aria-label="Maxcode, volver al inicio">Maxcode<\/a>\s*<\/header>/
+  );
   assert.match(HTML, /<dialog id="dialogo-atajos" class="dialogo" aria-labelledby="titulo-atajos">/);
   assert.match(HTML, /<h2 id="titulo-atajos" class="dialogo__titulo">Atajos del editor<\/h2>/);
 
@@ -38,62 +45,179 @@ test('la cáscara incluye sidebar, telón, botón Cursos, diálogo de atajos y l
   }
 });
 
-test('la barra lateral se pinta con cursos, porcentajes, estados y aria-current', () => {
-  assert.match(APP, /function renderizarBarraLateral\(leccionActualId\)/);
-  assert.match(APP, /Logica\.calcularProgresoCurso\(curso, resueltos\)/);
-  assert.match(APP, /avance\.porcentaje \+ ' %'/);
-  assert.match(APP, /Completada ✓/);
-  assert.match(APP, /'Pendiente'/);
-  assert.match(APP, /setAttribute\('aria-current', 'page'\)/);
-  assert.match(APP, /barra-lateral__cerrar/);
-  assert.match(APP, /renderizarBarraLateral\(resultado\.leccion\.id\)/);
-  assert.match(APP, /renderizarBarraLateral\(null\)/);
+test('el CSS elimina sidebar, telón y drawer, mantiene la cabecera visible y define curso y enlaces', () => {
+  assert.match(CSS, /\.app-shell\s*\{/);
+  assert.match(CSS, /\.app-principal\s*\{/);
+  assert.match(CSS, /\.cabecera\s*\{[^}]*display:\s*flex;/);
+  assert.doesNotMatch(CSS, /\.cabecera\s*\{[^}]*display:\s*none/);
+  assert.doesNotMatch(CSS, /barra-lateral/);
+  assert.doesNotMatch(CSS, /\.telon/);
+  assert.doesNotMatch(CSS, /drawer-abierto/);
+  assert.doesNotMatch(CSS, /\.btn--menu/);
+  assert.doesNotMatch(CSS, /grid-template-columns:\s*260px/);
+  assert.doesNotMatch(CSS, /@media \(min-width:\s*960px\)/);
+
+  assert.match(CSS, /\.tarjeta-curso__acciones\s*\{/);
+  assert.match(CSS, /\.enlace-volver\s*\{[^}]*min-height:\s*44px;/);
+  assert.match(CSS, /\.curso-vista\s*\{/);
+  assert.match(CSS, /\.curso-vista__cabecera\s*\{/);
+  assert.match(CSS, /\.curso-vista__titulo\s*\{/);
+  assert.match(CSS, /\.curso-vista__progreso\s*\{/);
+  assert.match(CSS, /\.curso-lecciones\s*\{/);
+  assert.match(CSS, /\.curso-leccion\s*\{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\) auto;/);
+  assert.match(CSS, /\.curso-leccion\s*\{[^}]*min-height:\s*52px;/);
+  assert.match(CSS, /\.curso-leccion__num\s*\{/);
+  assert.match(CSS, /\.curso-leccion__titulo\s*\{[^}]*overflow-wrap:\s*anywhere;/);
+  assert.match(CSS, /\.curso-leccion__estado\s*\{/);
+  assert.match(CSS, /\.curso-leccion--completada\s*\{/);
+  assert.match(CSS, /\.curso-leccion--completada \.curso-leccion__estado\s*\{[^}]*color:\s*var\(--mc-accent\);/);
 });
 
-test('el drawer se abre y cierra con telón, Escape, enlace y cambio a escritorio', () => {
-  assert.match(APP, /document\.body\.classList\.add\('drawer-abierto'\)/);
-  assert.match(APP, /document\.body\.classList\.remove\('drawer-abierto'\)/);
-  assert.match(APP, /botonCursos\.setAttribute\('aria-expanded', 'true'\)/);
-  assert.match(APP, /botonCursos\.setAttribute\('aria-expanded', 'false'\)/);
-  assert.match(APP, /setAttribute\('inert', ''\)/);
-  assert.match(APP, /removeAttribute\('inert'\)/);
-  assert.match(APP, /window\.matchMedia\('\(min-width: 960px\)'\)/);
-  assert.match(APP, /mqEscritorio\.addEventListener\('change', alCambiarViewport\)/);
-  assert.match(APP, /evento\.key === 'Escape' && drawerAbierto/);
-  assert.match(APP, /telon\.addEventListener\('click'/);
-  assert.match(APP, /telon\.hidden = false/);
-  assert.match(APP, /telon\.hidden = true/);
-  assert.match(APP, /cerrar\.focus\(\)/);
-  assert.match(APP, /botonCursos\.focus\(\)/);
+test('js/app.js no conserva lógica de sidebar ni drawer', () => {
+  const prohibidos = [
+    /barra-lateral/i,
+    /barraLateral/,
+    /renderizarBarraLateral/,
+    /abrirDrawer/,
+    /cerrarDrawer/,
+    /drawer/i,
+    /telon/i,
+    /botonCursos/,
+    /boton-cursos/,
+    /matchMedia\('\(min-width: 960px\)'\)/,
+    /mqEscritorio/,
+    /setAttribute\('inert'/,
+    /removeAttribute\('inert'/,
+    /drawer-abierto/,
+  ];
+  for (const patron of prohibidos) {
+    assert.doesNotMatch(APP, patron, 'No debe quedar lógica de sidebar/drawer: ' + patron);
+  }
 });
 
-test('el inicio es compacto: tarjetas resumen sin listas largas y botón al primer pendiente', () => {
+test('el inicio conserva el hero y muestra tarjetas de curso con Iniciar o Continuar y Ver lecciones', () => {
   assert.match(APP, /Logica\.buscarPrimeraLeccionPendiente\(cursos, resueltos\)/);
-  assert.match(APP, /Logica\.buscarPrimeraLeccionPendiente\(\[curso\], resueltos\)/);
   assert.match(APP, /avance\.completadas === 0 \? 'Empezar la lección 1' : 'Continuar'/);
-  assert.match(APP, /clase: 'tarjetas-cursos'/);
+
+  assert.match(APP, /function crearTarjetaCurso\(curso, indiceCurso\)/);
+  assert.match(APP, /var tieneProgreso = Logica\.cursoTieneProgreso\(curso, resueltos\);/);
+  assert.match(APP, /Logica\.buscarPrimeraLeccionPendiente\(\[curso\], resueltos\)/);
+  assert.match(APP, /tieneProgreso \? 'Continuar' : 'Iniciar'/);
+  assert.match(APP, /texto: 'Ver lecciones'/);
+  assert.match(APP, /clase: 'tarjeta-curso__acciones'/);
+  assert.match(APP, /clase: 'btn btn--primary tarjeta-curso__btn'/);
+  assert.match(APP, /clase: 'btn btn--ghost tarjeta-curso__btn'/);
+  assert.match(APP, /href: '#\/leccion\/' \+ encodeURIComponent\(destino\.id\)/);
+  assert.match(APP, /href: '#\/curso\/' \+ encodeURIComponent\(curso\.id\)/);
   assert.match(APP, /clase: 'tarjeta-curso'/);
   assert.match(APP, /'aria-label': 'Resumen de cursos'/);
-  assert.match(APP, /'aria-label': 'Avance de ' \+ curso\.nombre/);
-  assert.match(APP, /texto: 'Continuar'/);
   assert.doesNotMatch(APP, /Ver el temario/);
   assert.doesNotMatch(APP, /clase: 'leccion-item'/);
   assert.doesNotMatch(APP, /clase: 'seccion-cursos'/);
 });
 
-test('el CSS define sidebar fija en escritorio, drawer en móvil y tarjetas de inicio', () => {
-  assert.match(CSS, /\.app-shell\s*\{/);
-  assert.match(CSS, /\.barra-lateral\s*\{/);
-  assert.match(CSS, /\.telon\s*\{/);
-  assert.match(CSS, /\.telon\[hidden\]\s*\{\s*display: none;/);
-  assert.match(CSS, /body\.drawer-abierto\s*\{\s*overflow: hidden;/);
-  assert.match(CSS, /body\.drawer-abierto \.barra-lateral\s*\{\s*transform: translateX\(0\);\s*visibility: visible;/);
-  assert.match(CSS, /\.tarjetas-cursos\s*\{/);
-  assert.match(CSS, /\.tarjeta-curso\s*\{/);
-  assert.match(CSS, /@media \(min-width: 960px\) \{[\s\S]*?\.app-shell \{\s*display: grid;\s*grid-template-columns: 260px minmax\(0, 1fr\);/);
-  assert.match(CSS, /@media \(min-width: 960px\) \{[\s\S]*?\.cabecera \{\s*display: none;/);
-  assert.match(CSS, /@media \(max-width: 959px\) \{[\s\S]*?\.barra-lateral__cerrar \{\s*display: inline-flex;/);
-  assert.match(CSS, /\.visualmente-oculta\s*\{/);
+test('crearBarraProgreso pinta la barra accesible con el ancho real y se reutiliza en hero, tarjetas y curso', () => {
+  const inicio = APP.indexOf('function el(etiqueta, opciones, hijos)');
+  const fin = APP.indexOf('function numeroLeccion(', inicio);
+  assert.ok(inicio > -1 && fin > inicio);
+  const bloqueEl = APP.slice(inicio, fin);
+  assert.match(bloqueEl, /opcionesUsadas\.estilo/);
+  assert.match(bloqueEl, /elemento\.style\.cssText = String\(opcionesUsadas\.estilo\)/);
+
+  const iBarra = APP.indexOf('function crearBarraProgreso(porcentaje, etiqueta)');
+  const finBarra = APP.indexOf('function crearTarjetaCurso(', iBarra);
+  assert.ok(iBarra > -1 && finBarra > iBarra);
+  const barra = APP.slice(iBarra, finBarra);
+  assert.match(barra, /clase: 'progreso-nivel__bar'/);
+  assert.match(barra, /role: 'progressbar'/);
+  assert.match(barra, /'aria-valuenow': porcentaje/);
+  assert.match(barra, /'aria-valuemin': 0/);
+  assert.match(barra, /'aria-valuemax': 100/);
+  assert.match(barra, /'aria-label': etiqueta/);
+  assert.match(barra, /el\('i', \{ estilo: 'width:' \+ porcentaje \+ '%' \}\)/);
+
+  const llamadas = APP.match(/crearBarraProgreso\(/g) || [];
+  assert.equal(llamadas.length, 4);
+  assert.match(APP, /crearBarraProgreso\(avance\.porcentaje, 'Avance global de todos los cursos'\)/);
+  assert.match(APP, /crearBarraProgreso\(avance\.porcentaje, 'Avance de ' \+ curso\.nombre\)/);
+});
+
+test('la vista de curso lista todas las lecciones con número, título, estado y enlace de vuelta', () => {
+  const inicio = APP.indexOf('function renderizarCurso(curso)');
+  const fin = APP.indexOf('/* ---------- Vista de lección tipo IDE', inicio);
+  assert.ok(inicio > -1 && fin > inicio);
+  const bloque = APP.slice(inicio, fin);
+
+  assert.match(bloque, /estado\.leccionActual = null;/);
+  assert.match(bloque, /estado\.ui = null;/);
+  assert.match(bloque, /Array\.isArray\(curso\.lecciones\) \? curso\.lecciones : \[\]/);
+  assert.match(bloque, /var resueltos = estado\.progreso\.resueltos;/);
+  assert.match(bloque, /Logica\.calcularProgresoCurso\(curso, resueltos\)/);
+  assert.match(bloque, /Logica\.calcularLeccionCompletada\(curso\.id, leccion, resueltos\)/);
+
+  assert.match(bloque, /clase: 'enlace-volver'/);
+  assert.match(bloque, /texto: '← Inicio'/);
+  assert.match(bloque, /atributos: \{ href: '#\/' \}/);
+  assert.match(bloque, /clase: 'curso-vista__cabecera'/);
+  assert.match(bloque, /'Curso ' \+ numeroLeccion/);
+  assert.match(bloque, /clase: 'curso-vista__titulo'/);
+  assert.match(bloque, /id: 'titulo-curso'/);
+  assert.match(bloque, /clase: 'curso-vista__progreso'/);
+  assert.match(bloque, /crearBarraProgreso\(avance\.porcentaje, 'Avance de ' \+ curso\.nombre\)/);
+  assert.match(bloque, /texto: avance\.completadas \+ ' de ' \+ avance\.totalLecciones \+ ' lecciones completadas'/);
+
+  assert.match(bloque, /clase: 'curso-lecciones'/);
+  assert.match(bloque, /'aria-label': 'Lecciones de ' \+ curso\.nombre/);
+  assert.match(bloque, /clase: 'curso-leccion' \+ \(completada \? ' curso-leccion--completada' : ''\)/);
+  assert.match(bloque, /href: '#\/leccion\/' \+ encodeURIComponent/);
+  assert.match(bloque, /clase: 'curso-leccion__num'/);
+  assert.match(bloque, /texto: numeroLeccion\(indice\)/);
+  assert.match(bloque, /clase: 'curso-leccion__titulo'/);
+  assert.match(bloque, /clase: 'curso-leccion__estado'/);
+  assert.match(bloque, /completada \? 'Completada ✓' : 'Pendiente'/);
+  assert.match(bloque, /document\.title = curso\.nombre \+ ' — Maxcode'/);
+  assert.doesNotMatch(bloque, /aria-current/);
+});
+
+test('el enrutado reconoce inicio, curso y lección, y cae al inicio si no existen', () => {
+  assert.match(APP, /var ruta = Logica\.parsearHash\(window\.location\.hash\)/);
+  assert.match(APP, /ruta\.vista === 'leccion'/);
+  assert.match(APP, /ruta\.vista === 'curso'/);
+  assert.match(APP, /Logica\.buscarLeccionPorId\(estado\.contenido\.cursos, ruta\.leccionId\)/);
+  assert.match(APP, /Logica\.buscarCursoPorId\(estado\.contenido\.cursos, ruta\.cursoId\)/);
+  assert.match(APP, /renderizarCurso\(curso\)/);
+  assert.match(APP, /renderizarLeccion\(resultado\.curso, resultado\.leccion\)/);
+
+  const inicioFn = APP.indexOf('function renderizar()');
+  const finFn = APP.indexOf('function mostrarCargando()', inicioFn);
+  assert.ok(inicioFn > -1 && finFn > inicioFn);
+  const bloque = APP.slice(inicioFn, finFn);
+  assert.match(bloque, /renderizarInicio\(\)/);
+  assert.doesNotMatch(bloque, /renderizarBarraLateral/);
+
+  const iHash = APP.indexOf("window.addEventListener('hashchange'");
+  assert.ok(iHash > -1);
+  const bloqueHash = APP.slice(iHash, iHash + 700);
+  assert.match(bloqueHash, /renderizar\(\)/);
+  assert.match(bloqueHash, /window\.scrollTo\(0, 0\)/);
+  assert.match(bloqueHash, /contenedor\.focus\(\{ preventScroll: true \}\)/);
+  assert.doesNotMatch(bloqueHash, /drawer|cerrarDrawer/);
+});
+
+test('la lección añade el enlace ← {nombre del curso} antes de la etiqueta y conserva la vista IDE', () => {
+  const inicio = APP.indexOf('function renderizarLeccionActual()');
+  const fin = APP.indexOf('function renderizarLeccion(curso, leccion)', inicio);
+  assert.ok(inicio > -1 && fin > inicio);
+  const bloque = APP.slice(inicio, fin);
+
+  const iVolver = bloque.indexOf("clase: 'enlace-volver'");
+  const iEtiqueta = bloque.indexOf("clase: 'leccion-cabecera__etiqueta'");
+  assert.ok(iVolver > -1, 'Falta el enlace de vuelta al curso');
+  assert.ok(iEtiqueta > -1, 'Falta la etiqueta curso/lección');
+  assert.ok(iVolver < iEtiqueta, 'El enlace de vuelta debe ir antes de la etiqueta');
+  assert.match(bloque, /texto: '← ' \+ curso\.nombre/);
+  assert.match(bloque, /href: '#\/curso\/' \+ encodeURIComponent\(curso\.id\)/);
+  assert.match(bloque, /var instruccionesHijos = \[enlaceVolver\]\.concat\(cabeceraHijos\)/);
 });
 
 test('la vista de lección es tipo IDE: dos zonas, un ejercicio a la vez y acciones', () => {
@@ -264,24 +388,42 @@ test('Reiniciar pide confirmación, vuelve al texto estable y no toca el progres
   assert.doesNotMatch(bloque, /guardarProgreso|agregarResuelto|localStorage/);
 });
 
-test('el() aplica la opción estilo y las dos barras de progreso reciben su ancho', () => {
-  const inicio = APP.indexOf('function el(etiqueta, opciones, hijos)');
-  const fin = APP.indexOf('function numeroLeccion(', inicio);
-  assert.ok(inicio > -1 && fin > inicio);
-  const bloque = APP.slice(inicio, fin);
-  assert.match(bloque, /opcionesUsadas\.estilo/);
-  assert.match(bloque, /elemento\.style\.cssText = String\(opcionesUsadas\.estilo\)/);
-  const barras = APP.match(/el\('i', \{ estilo: 'width:' \+ avance\.porcentaje \+ '%' \}\)/g) || [];
-  assert.equal(barras.length, 2);
-});
-
 test('el arte Arcade es decorativo: sin «PRESS START» y oculto a lectores de pantalla', () => {
   const inicio = APP.indexOf('function crearArteHero()');
-  const fin = APP.indexOf('/* ---------- Barra lateral fija', inicio);
+  const fin = APP.indexOf('function crearBarraProgreso(', inicio);
   assert.ok(inicio > -1 && fin > inicio);
   const bloque = APP.slice(inicio, fin);
   assert.match(bloque, /var arte = el\('div', \{ clase: 'arte-arcade', atributos: \{ 'aria-hidden': 'true' \} \}, \[/);
   assert.doesNotMatch(bloque, /PRESS START/);
   assert.doesNotMatch(bloque, /arte-arcade__label/);
   assert.doesNotMatch(CSS, /\.arte-arcade__label/);
+});
+
+test('la Terminal transparente muestra Programa ejecutado, Entrada simulada y Salida en orden', () => {
+  assert.match(APP, /function mostrarResultadoPython\(resultado, programa, entrada\)/);
+  const inicio = APP.indexOf('function mostrarResultadoPython(');
+  const fin = APP.indexOf('function ejecutarPythonActual(', inicio);
+  assert.ok(inicio > -1 && fin > inicio);
+  const bloque = APP.slice(inicio, fin);
+
+  const iPrograma = bloque.indexOf("'Programa ejecutado'");
+  const iEntrada = bloque.indexOf("'Entrada simulada: '");
+  const iSalida = bloque.indexOf("'Salida'");
+  assert.ok(iPrograma > -1, 'Falta la etiqueta Programa ejecutado');
+  assert.ok(iEntrada > iPrograma, 'La entrada simulada debe ir después del programa');
+  assert.ok(iSalida > iEntrada, 'La salida debe ir después de la entrada simulada');
+
+  assert.match(bloque, /clase: 'terminal__programa'/);
+  assert.match(bloque, /texto: textoPrograma/);
+  assert.match(bloque, /'Entrada simulada: ' \+ valoresEntrada\.join\(', '\)/);
+  assert.match(bloque, /clase: 'terminal__entrada'/);
+  assert.match(bloque, /clase: 'terminal__etiqueta'/);
+  assert.match(bloque, /\(El código se ejecutó sin errores y sin salida\)/);
+  assert.match(APP, /mostrarResultadoPython\(resultado, programa, entrada\)/);
+  assert.match(APP, /var entrada = Array\.isArray\(ejecucion\.entrada\) \? ejecucion\.entrada : \[\];/);
+
+  assert.match(CSS, /\.terminal__etiqueta\s*\{/);
+  assert.match(CSS, /\.terminal__programa\s*\{[^}]*white-space: pre;/);
+  assert.match(CSS, /\.terminal__programa\s*\{[^}]*overflow-x: auto;/);
+  assert.match(CSS, /\.terminal__entrada\s*\{/);
 });

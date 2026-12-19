@@ -8,11 +8,6 @@
 
   var TITULO_INICIO = 'Maxcode — Aprende lógica de programación y Python';
   var contenedor = null;
-  var barraLateral = null;
-  var telon = null;
-  var botonCursos = null;
-  var mqEscritorio = null;
-  var drawerAbierto = false;
   var dialogoAtajos = null;
   var origenDialogoAtajos = null;
 
@@ -87,188 +82,65 @@
     return contenedorArte;
   }
 
-  /* ---------- Barra lateral fija y drawer ---------- */
+  /* ---------- Barra de progreso accesible ---------- */
 
-  function esEscritorio() {
-    return !!(mqEscritorio && mqEscritorio.matches);
-  }
-
-  function aplicarInertBarra() {
-    if (!barraLateral) {
-      return;
-    }
-    if (!esEscritorio() && !drawerAbierto) {
-      barraLateral.setAttribute('inert', '');
-    } else {
-      barraLateral.removeAttribute('inert');
-    }
-  }
-
-  function abrirDrawer() {
-    if (!barraLateral || esEscritorio() || drawerAbierto) {
-      return;
-    }
-    drawerAbierto = true;
-    document.body.classList.add('drawer-abierto');
-    if (telon) {
-      telon.hidden = false;
-    }
-    if (botonCursos) {
-      botonCursos.setAttribute('aria-expanded', 'true');
-    }
-    barraLateral.removeAttribute('inert');
-    var cerrar = barraLateral.querySelector('.barra-lateral__cerrar');
-    if (cerrar) {
-      cerrar.focus();
-    }
-  }
-
-  function cerrarDrawer(devolverFoco) {
-    var estabaAbierto = drawerAbierto;
-    drawerAbierto = false;
-    document.body.classList.remove('drawer-abierto');
-    if (telon) {
-      telon.hidden = true;
-    }
-    if (botonCursos) {
-      botonCursos.setAttribute('aria-expanded', 'false');
-    }
-    aplicarInertBarra();
-    if (estabaAbierto && devolverFoco !== false && !esEscritorio() && botonCursos) {
-      botonCursos.focus();
-    }
-  }
-
-  function alCambiarViewport() {
-    if (esEscritorio()) {
-      drawerAbierto = false;
-      document.body.classList.remove('drawer-abierto');
-      if (telon) {
-        telon.hidden = true;
-      }
-      if (botonCursos) {
-        botonCursos.setAttribute('aria-expanded', 'false');
-      }
-    }
-    aplicarInertBarra();
-  }
-
-  function renderizarBarraLateral(leccionActualId) {
-    if (!barraLateral || !estado.contenido || !Array.isArray(estado.contenido.cursos)) {
-      return;
-    }
-    var cursos = estado.contenido.cursos;
-    var resueltos = estado.progreso.resueltos;
-
-    var cerrar = el('button', {
-      clase: 'btn btn--ghost barra-lateral__cerrar',
-      texto: 'Cerrar',
-      atributos: { type: 'button' },
-    });
-    var cabeza = el('div', { clase: 'barra-lateral__head' }, [
-      el('a', {
-        clase: 'marca',
-        texto: 'Maxcode',
-        atributos: { href: '#/', 'aria-label': 'Maxcode, volver al inicio' },
-      }),
-      cerrar,
-    ]);
-
-    var nav = el('nav', {
-      clase: 'barra-lateral__nav',
-      atributos: { 'aria-label': 'Cursos y lecciones' },
-    });
-
-    var inicio = el('a', {
-      clase: 'barra-lateral__inicio',
-      texto: 'Inicio',
-      atributos: { href: '#/' },
-    });
-    if (!leccionActualId) {
-      inicio.setAttribute('aria-current', 'page');
-    }
-    nav.appendChild(inicio);
-
-    cursos.forEach(function (curso) {
-      if (!curso || !Array.isArray(curso.lecciones)) {
-        return;
-      }
-      var avance = Logica.calcularProgresoCurso(curso, resueltos);
-      var lista = el('ol', {
-        clase: 'barra-lateral__lecciones',
-        atributos: { 'aria-label': 'Lecciones de ' + curso.nombre },
-      });
-
-      curso.lecciones.forEach(function (leccion, indice) {
-        if (!leccion) {
-          return;
-        }
-        var completada = Logica.calcularLeccionCompletada(curso.id, leccion, resueltos);
-        var actual = leccionActualId === leccion.id;
-        var clase = 'barra-lateral__leccion' +
-          (completada ? ' barra-lateral__leccion--completada' : '') +
-          (actual ? ' barra-lateral__leccion--actual' : '');
-        var enlace = el('a', {
-          clase: clase,
-          atributos: { href: '#/leccion/' + encodeURIComponent(leccion.id) },
-        }, [
-          el('span', {
-            clase: 'barra-lateral__num',
-            texto: numeroLeccion(indice),
-            atributos: { 'aria-hidden': 'true' },
-          }),
-          el('span', { clase: 'barra-lateral__titulo', texto: leccion.titulo }),
-          el('span', {
-            clase: 'barra-lateral__estado',
-            texto: completada ? 'Completada ✓' : 'Pendiente',
-          }),
-        ]);
-        if (actual) {
-          enlace.setAttribute('aria-current', 'page');
-        }
-        lista.appendChild(el('li', {}, [enlace]));
-      });
-
-      nav.appendChild(el('section', { clase: 'barra-lateral__curso' }, [
-        el('div', { clase: 'barra-lateral__curso-head' }, [
-          el('h2', { clase: 'barra-lateral__curso-nombre', texto: curso.nombre }),
-          el('span', {
-            clase: 'barra-lateral__porcentaje',
-            texto: avance.porcentaje + ' %',
-          }),
-        ]),
-        lista,
-      ]));
-    });
-
-    barraLateral.replaceChildren(cabeza, nav);
-    aplicarInertBarra();
+  function crearBarraProgreso(porcentaje, etiqueta) {
+    return el('div', {
+      clase: 'progreso-nivel__bar',
+      atributos: {
+        role: 'progressbar',
+        'aria-valuenow': porcentaje,
+        'aria-valuemin': 0,
+        'aria-valuemax': 100,
+        'aria-label': etiqueta,
+      },
+    }, [el('i', { estilo: 'width:' + porcentaje + '%' })]);
   }
 
   /* ---------- Vista de inicio ---------- */
 
   function crearTarjetaCurso(curso, indiceCurso) {
-    if (!curso || !Array.isArray(curso.lecciones)) {
+    if (!curso || typeof curso !== 'object') {
       return null;
     }
+    var lecciones = Array.isArray(curso.lecciones) ? curso.lecciones : [];
     var resueltos = estado.progreso.resueltos;
     var avance = Logica.calcularProgresoCurso(curso, resueltos);
+    var tieneProgreso = Logica.cursoTieneProgreso(curso, resueltos);
     var pendiente = Logica.buscarPrimeraLeccionPendiente([curso], resueltos);
-    var destino = (pendiente && pendiente.leccion) || curso.lecciones[0] || null;
+    var destino = null;
+    if (pendiente && pendiente.leccion && typeof pendiente.leccion.id === 'string' && pendiente.leccion.id !== '') {
+      destino = pendiente.leccion;
+    } else {
+      for (var i = 0; i < lecciones.length; i++) {
+        if (lecciones[i] && typeof lecciones[i].id === 'string' && lecciones[i].id !== '') {
+          destino = lecciones[i];
+          break;
+        }
+      }
+    }
     var idTitulo = 'curso-' + idSeguro(curso.id);
 
-    var barra = el('div', {
-      clase: 'progreso-nivel__bar',
-      atributos: {
-        role: 'progressbar',
-        'aria-valuenow': avance.porcentaje,
-        'aria-valuemin': 0,
-        'aria-valuemax': 100,
-        'aria-label': 'Avance de ' + curso.nombre,
-      },
-    }, [el('i', { estilo: 'width:' + avance.porcentaje + '%' })]);
+    var acciones = [];
+    if (destino) {
+      acciones.push(el('a', {
+        clase: 'btn btn--primary tarjeta-curso__btn',
+        atributos: { href: '#/leccion/' + encodeURIComponent(destino.id) },
+      }, [
+        el('span', { texto: tieneProgreso ? 'Continuar' : 'Iniciar' }),
+        el('span', { clase: 'btn__flecha', atributos: { 'aria-hidden': 'true' }, texto: '→' }),
+      ]));
+    }
+    acciones.push(el('a', {
+      clase: 'btn btn--ghost tarjeta-curso__btn',
+      texto: 'Ver lecciones',
+      atributos: { href: '#/curso/' + encodeURIComponent(curso.id) },
+    }));
 
-    var hijos = [
+    return el('article', {
+      clase: 'tarjeta-curso',
+      atributos: { 'aria-labelledby': idTitulo },
+    }, [
       el('div', { clase: 'tarjeta-curso__head' }, [
         el('div', {}, [
           el('p', { clase: 'kicker' }, [
@@ -286,27 +158,13 @@
           texto: avance.porcentaje + ' %',
         }),
       ]),
-      barra,
+      crearBarraProgreso(avance.porcentaje, 'Avance de ' + curso.nombre),
       el('p', {
         clase: 'tarjeta-curso__meta',
         texto: avance.completadas + ' de ' + avance.totalLecciones + ' lecciones completadas',
       }),
-    ];
-
-    if (destino) {
-      hijos.push(el('a', {
-        clase: 'btn btn--primary tarjeta-curso__btn',
-        atributos: { href: '#/leccion/' + encodeURIComponent(destino.id) },
-      }, [
-        el('span', { texto: 'Continuar' }),
-        el('span', { clase: 'btn__flecha', atributos: { 'aria-hidden': 'true' }, texto: '→' }),
-      ]));
-    }
-
-    return el('article', {
-      clase: 'tarjeta-curso',
-      atributos: { 'aria-labelledby': idTitulo },
-    }, hijos);
+      el('div', { clase: 'tarjeta-curso__acciones' }, acciones),
+    ]);
   }
 
   function renderizarInicio() {
@@ -350,16 +208,7 @@
             el('span', { texto: 'Tu avance' }),
             el('strong', { texto: avance.porcentaje + ' %' }),
           ]),
-          el('div', {
-            clase: 'progreso-nivel__bar',
-            atributos: {
-              role: 'progressbar',
-              'aria-valuenow': avance.porcentaje,
-              'aria-valuemin': 0,
-              'aria-valuemax': 100,
-              'aria-label': 'Avance global de todos los cursos',
-            },
-          }, [el('i', { estilo: 'width:' + avance.porcentaje + '%' })]),
+          crearBarraProgreso(avance.porcentaje, 'Avance global de todos los cursos'),
           el('p', {
             clase: 'progreso-nivel__meta',
             texto: avance.completadas + ' de ' + avance.totalLecciones + ' lecciones completadas',
@@ -396,6 +245,84 @@
 
     contenedor.replaceChildren(seccion);
     document.title = TITULO_INICIO;
+  }
+
+  /* ---------- Vista de curso ---------- */
+
+  function renderizarCurso(curso) {
+    estado.leccionActual = null;
+    estado.ui = null;
+    var lecciones = Array.isArray(curso.lecciones) ? curso.lecciones : [];
+    var resueltos = estado.progreso.resueltos;
+    var indiceCurso = estado.contenido.cursos.indexOf(curso);
+    var avance = Logica.calcularProgresoCurso(curso, resueltos);
+
+    var lista = el('ol', {
+      clase: 'curso-lecciones',
+      atributos: { 'aria-label': 'Lecciones de ' + curso.nombre },
+    });
+    lecciones.forEach(function (leccion, indice) {
+      if (!leccion || typeof leccion.id !== 'string' || leccion.id === '') {
+        return;
+      }
+      var completada = Logica.calcularLeccionCompletada(curso.id, leccion, resueltos);
+      lista.appendChild(el('li', {}, [
+        el('a', {
+          clase: 'curso-leccion' + (completada ? ' curso-leccion--completada' : ''),
+          atributos: { href: '#/leccion/' + encodeURIComponent(leccion.id) },
+        }, [
+          el('span', {
+            clase: 'curso-leccion__num',
+            texto: numeroLeccion(indice),
+            atributos: { 'aria-hidden': 'true' },
+          }),
+          el('span', { clase: 'curso-leccion__titulo', texto: leccion.titulo }),
+          el('span', {
+            clase: 'curso-leccion__estado',
+            texto: completada ? 'Completada ✓' : 'Pendiente',
+          }),
+        ]),
+      ]));
+    });
+
+    var vista = el('section', {
+      clase: 'curso-vista',
+      atributos: { 'aria-labelledby': 'titulo-curso' },
+    }, [
+      el('a', {
+        clase: 'enlace-volver',
+        texto: '← Inicio',
+        atributos: { href: '#/' },
+      }),
+      el('header', { clase: 'curso-vista__cabecera' }, [
+        el('p', { clase: 'kicker' }, [
+          el('span', { clase: 'kicker__dot', atributos: { 'aria-hidden': 'true' } }),
+          el('span', {
+            texto: 'Curso ' + numeroLeccion(indiceCurso < 0 ? 0 : indiceCurso),
+          }),
+        ]),
+        el('h1', {
+          clase: 'curso-vista__titulo',
+          texto: curso.nombre,
+          atributos: { id: 'titulo-curso' },
+        }),
+      ]),
+      el('div', { clase: 'curso-vista__progreso' }, [
+        el('div', { clase: 'progreso-nivel__head' }, [
+          el('span', { texto: 'Tu avance' }),
+          el('strong', { texto: avance.porcentaje + ' %' }),
+        ]),
+        crearBarraProgreso(avance.porcentaje, 'Avance de ' + curso.nombre),
+        el('p', {
+          clase: 'progreso-nivel__meta',
+          texto: avance.completadas + ' de ' + avance.totalLecciones + ' lecciones completadas',
+        }),
+      ]),
+      lista,
+    ]);
+
+    contenedor.replaceChildren(vista);
+    document.title = curso.nombre + ' — Maxcode';
   }
 
   /* ---------- Vista de lección tipo IDE ---------- */
@@ -546,29 +473,61 @@
     ui.feedback.textContent = texto;
   }
 
-  function mostrarResultadoPython(resultado) {
-    if (!resultado) {
+  function mostrarResultadoPython(resultado, programa, entrada) {
+    var ui = estado.ui;
+    if (!resultado || !ui || !ui.terminalSalida) {
       return;
     }
     var salida = typeof resultado.salida === 'string' ? resultado.salida : '';
+    var textoPrograma = typeof programa === 'string' ? programa : '';
+    var valoresEntrada = Array.isArray(entrada)
+      ? entrada.filter(function (valor) {
+          return valor !== null && valor !== undefined && String(valor) !== '';
+        }).map(String)
+      : [];
+
+    var fragmento = document.createDocumentFragment();
+    fragmento.appendChild(el('p', { clase: 'terminal__etiqueta', texto: 'Programa ejecutado' }));
+    fragmento.appendChild(el('pre', { clase: 'terminal__programa', texto: textoPrograma }));
+    if (valoresEntrada.length > 0) {
+      fragmento.appendChild(el('p', {
+        clase: 'terminal__entrada',
+        texto: 'Entrada simulada: ' + valoresEntrada.join(', '),
+      }));
+    }
+    fragmento.appendChild(el('p', { clase: 'terminal__etiqueta', texto: 'Salida' }));
+
+    var lineas = [];
     if (resultado.ok) {
       if (salida === '') {
-        pintarLineasTerminal(['(El código se ejecutó sin errores y sin salida)'], '');
+        lineas.push('(El código se ejecutó sin errores y sin salida)');
       } else {
-        pintarLineasTerminal(partirLineas(salida), '');
+        partirLineas(salida).forEach(function (linea) {
+          lineas.push(linea);
+        });
       }
-      return;
+    } else {
+      if (salida !== '') {
+        partirLineas(salida).forEach(function (linea) {
+          lineas.push(linea);
+        });
+      }
+      if (resultado.error) {
+        lineas.push({ texto: resultado.error });
+      }
     }
-    var lineas = [];
-    if (salida !== '') {
-      partirLineas(salida).forEach(function (linea) {
-        lineas.push(linea);
-      });
-    }
-    if (resultado.error) {
-      lineas.push({ texto: resultado.error, error: true });
-    }
-    pintarLineasTerminal(lineas, 'error');
+    lineas.forEach(function (linea) {
+      var esError = typeof linea === 'object' && linea !== null;
+      var texto = esError ? linea.texto : (linea === '' ? '\u00a0' : String(linea));
+      fragmento.appendChild(el('span', {
+        clase: 'terminal__linea' + (esError ? ' terminal__linea--error' : ''),
+        texto: texto,
+      }));
+    });
+
+    ui.terminalSalida.className = 'terminal__salida' + (resultado.ok ? '' : ' terminal__salida--error');
+    ui.terminalSalida.replaceChildren(fragmento);
+    ui.terminalSalida.scrollTop = 0;
   }
 
   function ejecutarPythonActual() {
@@ -583,7 +542,7 @@
     var programa = plantilla.split('{{codigo}}').join(ui.textarea.value);
     var entrada = Array.isArray(ejecucion.entrada) ? ejecucion.entrada : [];
     var resultado = Python.ejecutar(programa, { entrada: entrada });
-    mostrarResultadoPython(resultado);
+    mostrarResultadoPython(resultado, programa, entrada);
   }
 
   function enfocarTrasAcertar() {
@@ -606,7 +565,6 @@
       var completada = Logica.calcularLeccionCompletada(curso.id, leccion, estado.progreso.resueltos);
       estadoLeccion.textContent = completada ? 'Lección completada ✓' : '';
     }
-    renderizarBarraLateral(leccion.id);
   }
 
   function resolverEjercicioActual(mensajeAcierto) {
@@ -1185,6 +1143,12 @@
     var numero = curso.lecciones.indexOf(leccion) + 1;
     var totalLecciones = curso.lecciones.length;
 
+    var enlaceVolver = el('a', {
+      clase: 'enlace-volver',
+      texto: '← ' + curso.nombre,
+      atributos: { href: '#/curso/' + encodeURIComponent(curso.id) },
+    });
+
     var cabeceraHijos = [
       el('p', {
         clase: 'leccion-cabecera__etiqueta',
@@ -1213,7 +1177,7 @@
         ? el('pre', { clase: 'panel__codigo' }, [el('code', { texto: leccion.ejemplo })])
         : el('p', { texto: leccion.ejemplo });
 
-    var instruccionesHijos = cabeceraHijos.concat([
+    var instruccionesHijos = [enlaceVolver].concat(cabeceraHijos).concat([
       el('section', {
         clase: 'panel',
         atributos: { 'aria-labelledby': 'titulo-explicacion' },
@@ -1358,7 +1322,12 @@
       var resultado = Logica.buscarLeccionPorId(estado.contenido.cursos, ruta.leccionId);
       if (resultado) {
         renderizarLeccion(resultado.curso, resultado.leccion);
-        renderizarBarraLateral(resultado.leccion.id);
+        return;
+      }
+    } else if (ruta.vista === 'curso') {
+      var curso = Logica.buscarCursoPorId(estado.contenido.cursos, ruta.cursoId);
+      if (curso) {
+        renderizarCurso(curso);
         return;
       }
     }
@@ -1366,7 +1335,6 @@
     estado.leccionActual = null;
     estado.ui = null;
     renderizarInicio();
-    renderizarBarraLateral(null);
   }
 
   function mostrarCargando() {
@@ -1425,22 +1393,8 @@
 
   function iniciar() {
     contenedor = document.getElementById('app');
-    barraLateral = document.getElementById('barra-lateral');
-    telon = document.getElementById('telon');
-    botonCursos = document.getElementById('boton-cursos');
-    mqEscritorio = typeof window.matchMedia === 'function'
-      ? window.matchMedia('(min-width: 960px)')
-      : null;
     estado.progreso = Almacen.leerProgreso();
 
-    if (botonCursos) {
-      botonCursos.addEventListener('click', abrirDrawer);
-    }
-    if (telon) {
-      telon.addEventListener('click', function () {
-        cerrarDrawer(true);
-      });
-    }
     dialogoAtajos = document.getElementById('dialogo-atajos');
     if (dialogoAtajos) {
       dialogoAtajos.addEventListener('close', devolverFocoDialogo);
@@ -1449,42 +1403,12 @@
     if (botonCerrarAtajos) {
       botonCerrarAtajos.addEventListener('click', cerrarDialogoAtajos);
     }
-    if (barraLateral) {
-      barraLateral.addEventListener('click', function (evento) {
-        var objetivo = evento.target;
-        var cerrar = objetivo && objetivo.closest ? objetivo.closest('.barra-lateral__cerrar') : null;
-        if (cerrar) {
-          cerrarDrawer(true);
-          return;
-        }
-        var enlace = objetivo && objetivo.closest ? objetivo.closest('a') : null;
-        if (enlace && drawerAbierto) {
-          cerrarDrawer(false);
-          window.setTimeout(function () {
-            if (contenedor) {
-              contenedor.focus({ preventScroll: true });
-            }
-          }, 0);
-        }
-      });
-    }
     document.addEventListener('keydown', function (evento) {
-      if (evento.key === 'Escape' && drawerAbierto) {
-        cerrarDrawer(true);
-      }
       if (evento.key === 'Escape' && dialogoAtajos && dialogoAtajos.open &&
           typeof dialogoAtajos.showModal !== 'function') {
         cerrarDialogoAtajos();
       }
     });
-    if (mqEscritorio) {
-      if (typeof mqEscritorio.addEventListener === 'function') {
-        mqEscritorio.addEventListener('change', alCambiarViewport);
-      } else if (typeof mqEscritorio.addListener === 'function') {
-        mqEscritorio.addListener(alCambiarViewport);
-      }
-    }
-    aplicarInertBarra();
 
     var enlaceSaltar = document.querySelector('.saltar');
     if (enlaceSaltar) {
@@ -1495,9 +1419,6 @@
     }
 
     window.addEventListener('hashchange', function () {
-      if (drawerAbierto) {
-        cerrarDrawer(false);
-      }
       renderizar();
       window.scrollTo(0, 0);
       if (contenedor) {

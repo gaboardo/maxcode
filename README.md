@@ -2,23 +2,23 @@
 
 Página web estática para aprender a programar con **lecciones cortas, ejemplos y ejercicios que se corrigen solos**. El avance se guarda en el propio navegador, sin cuentas ni servidor.
 
-> Proyecto final de **Introducción a la Programación**. Versión actual **1.3.1**: dos cursos — **Lógica de programación** (8 lecciones × 3 ejercicios = 24) y **Python básico** (10 lecciones × 3 ejercicios = 30); 54 ejercicios en total. Contenido y mensajes redactados con ayuda de IA, revisados y aprobados por el autor. **Estilo visual:** Arcade (inspirado en cultura 8-bit/retro-gaming, paleta de alto contraste, acentos pixel).
+> Proyecto final de **Introducción a la Programación**. Versión actual **1.4.0**: dos cursos — **Lógica de programación** (8 lecciones × 3 ejercicios = 24) y **Python básico** (10 lecciones × 3 ejercicios = 30); 54 ejercicios en total. Contenido y mensajes redactados con ayuda de IA, revisados y aprobados por el autor. **Estilo visual:** Arcade (inspirado en cultura 8-bit/retro-gaming, paleta de alto contraste, acentos pixel).
 
 **Sitio publicado:** <https://gaboardo.github.io/maxcode/> · **Repositorio:** <https://github.com/gaboardo/maxcode>
 
-## Qué incluye la versión 1.3.1
+## Qué incluye la versión 1.4.0
 
-- **Correcciones 1.3.1 (18/12/2026):** las barras de progreso (global y por curso) reflejan ahora el porcentaje real — antes el relleno ocupaba todo el ancho porque `el()` no aplicaba la opción `estilo` — y el adorno del hero ya no muestra el texto «PRESS START» ni se anuncia a lectores de pantalla (`aria-hidden="true"`).
-
-- **Barra lateral fija en escritorio** (≥ 960 px) con el temario completo: cursos con porcentaje, lecciones con estados «Completada ✓» / «Pendiente», enlaces directos y botón «Cerrar» en móvil. En pantallas < 960 px, un **drawer deslizable** (`min(320px, 86vw)`) con telón, foco al botón «Cerrar» y retorno de foco a «Cursos».
-- **Inicio compacto**: hero con avance global y arte Arcade; dos **tarjetas resumen** (una por curso) con porcentaje, barra "nivel", «N de M lecciones completadas» y botón «Continuar» que abre la primera lección pendiente. Sin listas largas ni enlace «Ver el temario».
+- **Terminal transparente (18/12/2026):** al pulsar «▶ Ejecutar» en Python, la Terminal muestra en orden «Programa ejecutado» con el programa completo, «Entrada simulada: <valores>» si el ejercicio declara entrada y «Salida» con la salida, el error en español o «(El código se ejecutó sin errores y sin salida)». El editor sigue mostrando solo la línea del alumno.
+- **Navegación sin barra lateral (18/12/2026):** se eliminaron la barra lateral fija, el drawer, el telón y el botón «Cursos». La cabecera con la marca «Maxcode» (enlace al inicio) queda visible en todos los anchos y el contenido ocupa una sola columna.
+- **Inicio `#/`:** hero con avance global y arte Arcade decorativo (`aria-hidden="true"`, sin «PRESS START»); una tarjeta por curso con porcentaje, barra "nivel" con el ancho real, «N de M lecciones completadas» y dos acciones: **«Iniciar»** si el curso no tiene ejercicios resueltos o **«Continuar»** si ya tiene alguno, ambas hacia la primera lección pendiente (o la primera si está completo), y **«Ver lecciones»** hacia la vista del curso.
+- **Vista de curso `#/curso/<id>`:** enlace «← Inicio», kicker «Curso NN», nombre del curso, porcentaje, barra con el ancho real, «N de M lecciones completadas» y lista ordenada `<ol>` con todas las lecciones (número de dos dígitos, título y estado textual «Completada ✓»/«Pendiente»). Un id inexistente cae al inicio.
 - **Lección tipo IDE** (un ejercicio a la vez, layout 40/60 en escritorio, apilado en móvil):
-  - **Instrucciones** a la izquierda: etiqueta curso/lección, título, aviso «Lección completada ✓», descripción opcional, Explicación, Ejemplo (`<p>` o `<pre><code>`), enunciado con «Ejercicio N de 3».
+  - **Instrucciones** a la izquierda: enlace «← {nombre del curso}» a la vista del curso, etiqueta curso/lección, título, aviso «Lección completada ✓», descripción opcional, Explicación, Ejemplo (`<p>` o `<pre><code>`), enunciado con «Ejercicio N de 3».
   - **Editor + Terminal + Navegación** a la derecha:
     - **Editor** con pestaña `script.py` (Python) o `respuesta.txt` (Lógica), chip «Sin resolver»/«Resuelto ✓», gutter de números de línea, línea activa resaltada, fuente JetBrains Mono, `wrap="off"`, atributos accesibles.
     - **Python**: capa de resaltado sintáctico propio (`tokenizarPython`, `aria-hidden`) detrás del textarea (texto transparente, cursor visible). **Lógica**: sin resaltado.
-    - **Terminal** viva (`role="status" aria-live="polite" aria-atomic="true"`): ayuda inicial, salida/errores reales del intérprete Python, resultado de Comprobar en Lógica. En Python, botón «▶ Ejecutar» con plantilla `{{codigo}}` + entrada; si termina sin salida: «(El código se ejecutó sin errores y sin salida)».
-    - **Comprobar** aplica las reglas actuales, guarda progreso, marca «Lección completada ✓» y actualiza la sidebar.
+    - **Terminal** viva (`role="status" aria-live="polite" aria-atomic="true"`): ayuda inicial, programa/entrada/salida o errores reales del intérprete Python (bloque de programa con espacios y saltos y scroll horizontal interno), resultado de Comprobar en Lógica.
+    - **Comprobar** aplica las reglas actuales, guarda progreso, marca «Lección completada ✓» y actualiza las vistas.
     - **Ejercicios resueltos** en solo lectura (`readOnly`), botones «Comprobar»/«Reiniciar» deshabilitados, chip «Resuelto ✓», mensaje de acierto; `▶ Ejecutar` sigue activo en Python.
     - **Anterior / Siguiente** cambian de ejercicio sin recargar URL; borradores se conservan en memoria; foco pasa a Siguiente/Anterior tras acertar.
 - **Atajos tipo VS Code** en el editor (`keydown` ignorando `isComposing`; en `readOnly` solo `Ctrl+Enter` en Python):
@@ -35,7 +35,7 @@ Página web estática para aprender a programar con **lecciones cortas, ejemplos
 - **Intérprete Python propio** en `js/python.js` (sin `eval`/`new Function`, sin red, testeable con `node --test`): subconjunto del curso (literales, operadores, listas, variables, control, funciones integradas, ámbito), catálogo de errores en español, límites 20 000 pasos / 10 000 salida.
 - **Metadatos técnicos en `contenido.json`**: `archivoEditor`/`lenguaje` por curso; `ejecucion` (plantilla `{{codigo}}`, `entrada` opcional, `salida` exacta) en los 30 ejercicios de Python.
 - Progreso guardado en `localStorage` (clave `maxcode_progreso_v1`); se conserva al recargar. Cada ejercicio identificado como `cursoId/leccionId/ejercicioId` para avance independiente por curso.
-- **Uso sin conexión** tras la primera visita: service worker `sw.js` (caché `maxcode-1.3.1` con 15 entradas: HTML, CSS, fuentes, `contenido.json`, `js/logica.js`, `js/almacen.js`, `js/python.js`, `js/editor.js`, `js/app.js`), cache-first, limpieza de versiones antiguas.
+- **Uso sin conexión** tras la primera visita: service worker `sw.js` (caché `maxcode-1.4.0` con 15 entradas: HTML, CSS, fuentes, `contenido.json`, `js/logica.js`, `js/almacen.js`, `js/python.js`, `js/editor.js`, `js/app.js`), cache-first, limpieza de versiones antiguas.
 - Diseño **Arcade** adaptable desde 320 px: hero a dos columnas, tarjetas con bordes duros y sombras "hard", botones con tipografía pixel, foco visible lima, mensajes en vivo, `prefers-reduced-motion` respetado.
 - Todo en español y con HTML, CSS y JavaScript puros: sin frameworks, librerías, npm, bundler, backend, base de datos ni recursos externos (fuentes autoalojadas OFL).
 
@@ -63,16 +63,16 @@ node --test
 Las pruebas usan el runner incluido en Node (`node:test`), sin dependencias. Cubren:
 
 - `tests/contenido.test.js`: estructura de `contenido.json`, los dos cursos (8 + 10 lecciones, 54 ejercicios), ids únicos, regla `codigo` en Python, metadatos `archivoEditor`/`lenguaje`/`ejecucion` y coincidencia exacta de textos con `contenido.md` y `contenido-python.md`.
-- `tests/logica.test.js`: normalización y comparación de respuestas (incluida la regla `codigo`), evaluación, progreso por curso, avance global, lecciones completadas, rutas y navegación pura (`buscarPrimeraLeccionPendiente`, `indiceEjercicioInicial`).
+- `tests/logica.test.js`: normalización y comparación de respuestas (incluida la regla `codigo`), evaluación, progreso por curso, avance global, lecciones completadas, rutas y navegación pura (`buscarPrimeraLeccionPendiente`, `indiceEjercicioInicial`, `cursoTieneProgreso`, `buscarCursoPorId` y `parsearHash` con `#/curso/<id>`).
 - `tests/almacen.test.js`: lectura y escritura defensiva en `localStorage` (datos ausentes, corruptos o bloqueados).
 - `tests/python.test.js`: intérprete Python propio (expresiones, precedencia, textos, listas, variables, `print`, `int`, `str`, `input`, `if`/`elif`/`else`, `for`/`range`, `def`/`return`/`pass`, ámbito, las 30 ejecuciones de `contenido.json` dan su salida exacta y `ok === true`, catálogo de errores y límites).
 - `tests/editor.test.js`: transformaciones puras del editor (`indentar`, `desindentar`, `nuevaLinea`, `alternarComentario`, `moverLineas`, `autoCerrar`, `tokenizarPython`).
-- `tests/sw.test.js`: caché `maxcode-1.3.1` con 15 entradas (incluidos `./js/python.js` y `./js/editor.js`), limpieza de versiones anteriores y registro desde `js/app.js`.
-- `tests/interfaz.test.js`: regresión estática de la interfaz 1.3.1 (sidebar/drawer, inicio compacto, lección tipo IDE 40/60, editor con pestaña/números/línea activa/resaltado Python, terminal viva, botones `▶ Ejecutar`/`Comprobar`/`Reiniciar`/`Atajos`/`Anterior`/`Siguiente`, diálogo de atajos con filas aprobadas, `aria-live`/`role="status"`, uso de `MaxcodePython.ejecutar`/`MaxcodeEditor`, barras de progreso con ancho inline, adorno Arcade decorativo sin «PRESS START», caché 1.3.1, ausencia de `eval`/`new Function`).
+- `tests/sw.test.js`: caché `maxcode-1.4.0` con 15 entradas (incluidos `./js/python.js` y `./js/editor.js`), limpieza de `maxcode-1.3.1` y versiones anteriores, y registro desde `js/app.js`.
+- `tests/interfaz.test.js`: regresión estática de la interfaz 1.4.0 (cáscara sin sidebar/drawer/telón/botón «Cursos», cabecera con marca, inicio con tarjetas de dos acciones «Iniciar»/«Continuar» + «Ver lecciones», vista de curso `#/curso/<id>`, enlace «← {nombre del curso}», barras de progreso con ancho real, Terminal transparente con «Programa ejecutado»/«Entrada simulada»/«Salida», lección tipo IDE 40/60, editor con pestaña/números/línea activa/resaltado Python, botones `▶ Ejecutar`/`Comprobar`/`Reiniciar`/`Atajos`/`Anterior`/`Siguiente`, diálogo de atajos con filas aprobadas, `aria-live`/`role="status"`, uso de `MaxcodePython.ejecutar`/`MaxcodeEditor`, adorno Arcade decorativo sin «PRESS START», caché 1.4.0, ausencia de `eval`/`new Function`).
 
-Resultado esperado: **92 pruebas en verde** (0 fallos).
+Resultado esperado: **99 pruebas en verde** (0 fallos).
 
-La evidencia de las pruebas funcionales en navegador (incluido el recorrido de los criterios de aceptación CA-1 a CA-26) está en [`docs/pruebas.md`](docs/pruebas.md).
+La evidencia de las pruebas funcionales en navegador (incluido el recorrido de los criterios de aceptación CA-1 a CA-31) está en [`docs/pruebas.md`](docs/pruebas.md).
 
 ## Estructura del proyecto
 
@@ -81,7 +81,7 @@ La evidencia de las pruebas funcionales en navegador (incluido el recorrido de l
 ├── index.html                  # Cáscara HTML, aviso <noscript> y carga de scripts
 ├── fuentes.css                 # @font-face para fuentes autoalojadas (OFL, WOFF2)
 ├── styles.css                  # Estilos Arcade, responsive y accesibles
-├── sw.js                       # Service worker cache-first (caché maxcode-1.3.1)
+├── sw.js                       # Service worker cache-first (caché maxcode-1.4.0)
 ├── contenido.json              # Cursos, lecciones, ejercicios, pistas, mensajes y metadatos técnicos
 ├── fuentes/
 │   ├── PressStart2P-400.woff2
@@ -118,10 +118,15 @@ La evidencia de las pruebas funcionales en navegador (incluido el recorrido de l
 │   │   ├── plan.md             # Plan técnico y decisiones
 │   │   ├── tasks.md            # Tareas T13–T16
 │   │   └── contenido-python.md # Contenido aprobado de las 10 lecciones de Python
-│   └── 003-editor-y-navegacion/
-│       ├── spec.md             # Especificación aprobada (sidebar/drawer, IDE, atajos, intérprete, CA-17 a CA-26)
+│   ├── 003-editor-y-navegacion/
+│   │   ├── spec.md             # Especificación aprobada (IDE, atajos, intérprete, CA-17 a CA-26)
+│   │   ├── enmienda-terminal-transparente.md # Enmienda 01 aprobada (Terminal transparente)
+│   │   ├── plan.md             # Plan técnico y decisiones
+│   │   └── tasks.md            # Tareas T17–T26 y su estado
+│   └── 004-navegacion-por-curso/
+│       ├── spec.md             # Especificación aprobada (sin barra lateral, vista de curso, CA-27 a CA-31)
 │       ├── plan.md             # Plan técnico y decisiones
-│       └── tasks.md            # Tareas T17–T25 y su estado
+│       └── tasks.md            # Tareas T27–T29 y su estado
 ├── especificacion.md           # Especificación inicial del proyecto
 ├── MEMORY.md                   # Bitácora de estado del proceso SDD
 └── README.md
@@ -144,16 +149,16 @@ La corrección de un ejercicio **no ejecuta** el texto del alumno: lo compara co
 
 ### Lógica pura y almacenamiento
 
-- `js/logica.js` expone `MaxcodeLogica` (navegador) y `module.exports` (Node) con funciones puras: `normalizarTexto`, `normalizarExpresion`, `normalizarCodigo`, `esNumeroValido`, `compararRespuesta`, `evaluarRespuesta`, `claveEjercicio`, `crearProgresoVacio`, `normalizarProgreso`, `agregarResuelto`, `estaResuelto`, `calcularLeccionCompletada`, `calcularProgresoCurso`, `calcularProgresoGlobal`, `buscarLeccionPorId` y `parsearHash`.
+- `js/logica.js` expone `MaxcodeLogica` (navegador) y `module.exports` (Node) con funciones puras: `normalizarTexto`, `normalizarExpresion`, `normalizarCodigo`, `esNumeroValido`, `compararRespuesta`, `evaluarRespuesta`, `claveEjercicio`, `crearProgresoVacio`, `normalizarProgreso`, `agregarResuelto`, `estaResuelto`, `calcularLeccionCompletada`, `calcularProgresoCurso`, `calcularProgresoGlobal`, `buscarLeccionPorId`, `buscarCursoPorId`, `cursoTieneProgreso`, `buscarPrimeraLeccionPendiente`, `indiceEjercicioInicial` y `parsearHash`.
 - `js/almacen.js` guarda solo lo resuelto con la forma `{"version":1,"resueltos":["logica/algoritmos/1.1","python/py-print/1.1"]}` en la clave `maxcode_progreso_v1`. Cada ejercicio se identifica como `cursoId/leccionId/ejercicioId` para que varios cursos no mezclen su avance. Si no hay datos, están corruptos o el almacenamiento está bloqueado, la página sigue funcionando con progreso vacío (0 %).
 - El porcentaje de cada curso es `Math.round(leccionesCompletadas * 100 / totalLecciones)`; el avance global usa la misma fórmula con las lecciones completadas y el total sumados de todos los cursos. Un curso o una lista sin lecciones muestra 0 % (sin `NaN`). Una lección se considera completada cuando todos sus ejercicios están resueltos.
-- `js/app.js` solo pinta el estado y atiende eventos. Navega por hash: `#/` (inicio) y `#/leccion/<id>` (lección); una ruta desconocida vuelve al inicio. La descripción de una lección es opcional y los ejemplos multilínea se muestran como bloque de código.
+- `js/app.js` solo pinta el estado y atiende eventos. Navega por hash: `#/` (inicio), `#/curso/<id>` (vista del curso con todas sus lecciones) y `#/leccion/<id>` (lección); una ruta desconocida o un id inexistente vuelve al inicio. La vista de lección añade el enlace «← {nombre del curso}» y el resto de la vista IDE se conserva. La descripción de una lección es opcional y los ejemplos multilínea se muestran como bloque de código.
 
 ### Uso sin conexión
 
-`sw.js` cachea en la primera visita `./`, `./index.html`, `./fuentes.css`, `./styles.css`, `./contenido.json`, las 5 fuentes WOFF2, `./js/logica.js`, `./js/almacen.js`, `./js/python.js`, `./js/editor.js` y `./js/app.js` en la caché `maxcode-1.3.1` (15 entradas), responde primero desde caché y elimina cachés antiguas al activarse. `js/app.js` lo registra si el navegador lo soporta; si no, la página funciona igual con conexión.
+`sw.js` cachea en la primera visita `./`, `./index.html`, `./fuentes.css`, `./styles.css`, `./contenido.json`, las 5 fuentes WOFF2, `./js/logica.js`, `./js/almacen.js`, `./js/python.js`, `./js/editor.js` y `./js/app.js` en la caché `maxcode-1.4.0` (15 entradas), responde primero desde caché y elimina cachés antiguas (como `maxcode-1.3.1`) al activarse. `js/app.js` lo registra si el navegador lo soporta; si no, la página funciona igual con conexión.
 
-> **Si modificas archivos cacheados**, sube la versión de `CACHE` en `sw.js` (por ejemplo, `maxcode-1.3.2`) para que los navegadores que ya visitaron el sitio descarguen los cambios.
+> **Si modificas archivos cacheados**, sube la versión de `CACHE` en `sw.js` (por ejemplo, `maxcode-1.4.1`) para que los navegadores que ya visitaron el sitio descarguen los cambios.
 
 ## Publicar en GitHub Pages
 
@@ -193,4 +198,6 @@ El proyecto se construyó con Spec-Driven Development: constitución → especif
 - [`specs/002-curso-python/plan.md`](specs/002-curso-python/plan.md): arquitectura, algoritmo de `codigo` y decisiones justificadas.
 - [`specs/002-curso-python/tasks.md`](specs/002-curso-python/tasks.md): tareas T13–T16 y su estado.
 - [`specs/002-curso-python/contenido-python.md`](specs/002-curso-python/contenido-python.md): contenido aprobado de las 10 lecciones de Python.
+- [`specs/003-editor-y-navegacion/spec.md`](specs/003-editor-y-navegacion/spec.md): experiencia tipo editor, atajos, intérprete propio y criterios CA-17 a CA-26 (con la enmienda 01 de Terminal transparente).
+- [`specs/004-navegacion-por-curso/spec.md`](specs/004-navegacion-por-curso/spec.md): navegación sin barra lateral, vista de curso y criterios CA-27 a CA-31.
 - [`docs/pruebas.md`](docs/pruebas.md): pruebas automáticas y funcionales con evidencia.

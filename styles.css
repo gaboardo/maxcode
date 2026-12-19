@@ -127,7 +127,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Cabecera móvil */
+/* Cabecera visible en todos los anchos */
 .cabecera {
   position: relative;
   z-index: 20;
@@ -142,11 +142,6 @@ body {
 
 .cabecera .marca {
   font-size: 20px;
-}
-
-.btn--menu {
-  flex: 0 0 auto;
-  padding: 0 14px;
 }
 
 .marca {
@@ -174,7 +169,7 @@ body {
 .marca:active { color: var(--mc-accent-dim); }
 
 /* ============================================================
-   CÁSCARA: barra lateral fija (escritorio) y drawer (móvil)
+   CÁSCARA: una columna con la cabecera visible
    ============================================================ */
 
 .app-shell {
@@ -184,239 +179,6 @@ body {
 
 .app-principal {
   min-width: 0;
-}
-
-.barra-lateral {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  width: min(320px, 86vw);
-  height: 100vh;
-  height: 100dvh;
-  padding: 16px 14px 24px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-right: 2px solid var(--mc-line);
-  background: #0b1230;
-  box-shadow: 8px 0 0 rgba(5, 8, 20, 0.55);
-  transform: translateX(-100%);
-  visibility: hidden;
-  transition: transform 180ms ease, visibility 0s linear 180ms;
-}
-
-body.drawer-abierto {
-  overflow: hidden;
-}
-
-body.drawer-abierto .barra-lateral {
-  transform: translateX(0);
-  visibility: visible;
-  transition: transform 180ms ease, visibility 0s linear 0s;
-}
-
-.telon {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(5, 8, 20, 0.68);
-}
-
-.telon[hidden] {
-  display: none;
-}
-
-.barra-lateral__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--mc-line);
-}
-
-.btn.barra-lateral__cerrar {
-  display: none;
-  flex: 0 0 auto;
-  padding: 0 14px;
-}
-
-.barra-lateral__nav {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.barra-lateral__inicio {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid var(--mc-line);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--mc-ink);
-  font-family: var(--mc-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
-}
-
-.barra-lateral__inicio:hover {
-  border-color: var(--mc-accent);
-  color: var(--mc-accent);
-}
-
-.barra-lateral__inicio[aria-current="page"] {
-  border-color: var(--mc-accent);
-  background: rgba(198, 255, 74, 0.1);
-  color: var(--mc-accent);
-}
-
-.barra-lateral__curso {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--mc-line);
-}
-
-.barra-lateral__curso-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.barra-lateral__curso-nombre {
-  margin: 0;
-  color: var(--mc-ink);
-  font-family: var(--mc-display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.barra-lateral__porcentaje {
-  flex: 0 0 auto;
-  color: var(--mc-accent);
-  font-family: var(--mc-pixel);
-  font-size: 8px;
-  line-height: 1.5;
-}
-
-.barra-lateral__lecciones {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.barra-lateral__leccion {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  column-gap: 6px;
-  align-items: center;
-  min-height: 44px;
-  padding: 6px 8px;
-  border: 2px solid transparent;
-  border-radius: 3px;
-  color: var(--mc-ink);
-  text-decoration: none;
-  transition: border-color 150ms ease, background 150ms ease;
-}
-
-.barra-lateral__leccion:hover {
-  border-color: var(--mc-line);
-  background: var(--mc-surface);
-}
-
-.barra-lateral__num {
-  grid-row: 1 / span 2;
-  color: var(--mc-muted);
-  font-family: var(--mc-pixel);
-  font-size: 7px;
-  line-height: 1.5;
-}
-
-.barra-lateral__titulo {
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.barra-lateral__estado {
-  overflow: hidden;
-  color: var(--mc-muted);
-  font-family: var(--mc-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.barra-lateral__leccion--completada .barra-lateral__num,
-.barra-lateral__leccion--completada .barra-lateral__estado {
-  color: var(--mc-accent);
-}
-
-.barra-lateral__leccion--actual {
-  border-color: var(--mc-accent-dim);
-  background: rgba(124, 212, 255, 0.1);
-}
-
-.barra-lateral__leccion--actual .barra-lateral__num {
-  color: var(--mc-accent-dim);
-}
-
-@media (max-width: 959px) {
-  .btn.barra-lateral__cerrar {
-    display: inline-flex;
-  }
-}
-
-@media (min-width: 960px) {
-  .app-shell {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .cabecera {
-    display: none;
-  }
-
-  .barra-lateral {
-    position: sticky;
-    top: 0;
-    left: auto;
-    bottom: auto;
-    z-index: 1;
-    width: auto;
-    height: 100vh;
-    height: 100dvh;
-    box-shadow: none;
-    transform: none;
-    visibility: visible;
-    transition: none;
-  }
-
-  .telon {
-    display: none;
-  }
 }
 
 /* Main */
@@ -914,15 +676,147 @@ main {
   line-height: 1.5;
 }
 
-.tarjeta-curso__btn {
-  align-self: flex-start;
+.tarjeta-curso__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 2px;
+}
+
+.tarjeta-curso__acciones .btn {
+  flex: 0 1 auto;
+  min-height: 44px;
+  padding: 0 16px;
 }
 
 @container (max-width: 640px) {
   .tarjetas-cursos {
     grid-template-columns: 1fr;
   }
+}
+
+/* Enlace de vuelta y vista de curso */
+.enlace-volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--mc-accent-dim);
+  font-family: var(--mc-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 150ms ease;
+}
+
+.enlace-volver:hover {
+  color: var(--mc-accent);
+  text-decoration: underline;
+}
+
+.curso-vista {
+  padding-top: 8px;
+}
+
+.curso-vista__cabecera {
+  margin-top: 10px;
+}
+
+.curso-vista__cabecera .kicker {
+  margin-bottom: 10px;
+}
+
+.curso-vista__titulo {
+  margin: 0;
+  font-family: var(--mc-display);
+  font-size: clamp(32px, 4.4cqi, 50px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  color: var(--mc-ink);
+  text-shadow: 3px 3px 0 var(--mc-shadow);
+  overflow-wrap: anywhere;
+}
+
+.curso-vista__progreso {
+  max-width: 560px;
+  margin: 22px 0 26px;
+}
+
+.curso-lecciones {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.curso-leccion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 2px solid var(--mc-line);
+  border-radius: 4px;
+  background: var(--mc-surface);
+  box-shadow: 3px 3px 0 var(--mc-shadow);
+  color: var(--mc-ink);
+  text-decoration: none;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.curso-leccion:hover {
+  border-color: var(--mc-accent);
+  box-shadow: 5px 5px 0 var(--mc-shadow);
+  transform: translate(-2px, -2px);
+}
+
+.curso-leccion:focus-visible {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: 2px;
+}
+
+.curso-leccion__num {
+  color: var(--mc-accent-dim);
+  font-family: var(--mc-pixel);
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.curso-leccion__titulo {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.curso-leccion__estado {
+  min-width: 0;
+  color: var(--mc-muted);
+  font-family: var(--mc-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-align: right;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.curso-leccion--completada {
+  border-color: var(--mc-accent-dim);
+  background: #16233f;
+}
+
+.curso-leccion--completada .curso-leccion__num,
+.curso-leccion--completada .curso-leccion__estado {
+  color: var(--mc-accent);
 }
 
 /* Footer */
@@ -1428,6 +1322,41 @@ main {
 .terminal__salida--error .terminal__linea { color: var(--mc-ink); }
 .terminal__salida--error .terminal__linea--error { color: var(--mc-error); }
 
+.terminal__etiqueta {
+  margin: 0 0 6px;
+  color: var(--mc-accent-dim);
+  font-family: var(--mc-pixel);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.terminal__programa {
+  max-width: 100%;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border-left: 2px solid var(--mc-line);
+  background: #0d1530;
+  color: var(--mc-ink);
+  font-family: var(--mc-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.terminal__entrada {
+  margin: 0 0 12px;
+  color: var(--mc-aviso);
+  font-family: var(--mc-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 /* Navegación entre ejercicios */
 .practica-nav {
   display: flex;
@@ -1636,6 +1565,8 @@ main {
   .editor__acciones { gap: 6px; padding: 10px; }
   .editor__acciones .btn { padding: 0 10px; }
   .terminal__salida { max-height: 132px; }
+
+  .curso-leccion { gap: 8px; padding: 10px; }
 
   .arte-arcade { max-width: 330px; }
   .arte-arcade__tile { width: 126px; height: 126px; }
