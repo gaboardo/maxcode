@@ -135,7 +135,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px;
+  padding: 14px calc(max(0px, (100% - 1180px) / 2) + clamp(20px, 4vw, 52px));
   border-bottom: 1px solid var(--mc-line);
   background: rgba(10, 15, 36, 0.94);
 }
@@ -265,7 +265,7 @@ main {
 
 .lead {
   max-width: 530px;
-  margin: 0 0 24px;
+  margin: 0;
   color: var(--mc-muted);
   font-size: 16px;
   line-height: 1.62;
@@ -273,20 +273,12 @@ main {
   word-break: break-word;
 }
 
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 30px;
-}
-
-/* Botones estilo Arcade */
+/* Botones estilo Arcade (legibles, con jerarquía primario / cielo / ghost) */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   min-height: var(--mc-btn-h);
   padding: 0 20px;
   border: 2px solid var(--mc-shadow);
@@ -294,14 +286,15 @@ main {
   background: var(--mc-btn-bg, transparent);
   box-shadow: var(--mc-btn-shadow, var(--mc-shadow-hard));
   color: var(--mc-btn-ink, var(--mc-ink));
-  font-family: var(--mc-pixel);
-  font-size: 8px;
-  font-weight: 400;
-  line-height: 1.6;
-  text-transform: uppercase;
+  font-family: var(--mc-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-transform: none;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease;
 }
 
 .btn:hover {
@@ -319,7 +312,7 @@ main {
 }
 
 .btn--ghost {
-  --mc-btn-bg: transparent;
+  --mc-btn-bg: #101a38;
   --mc-btn-ink: var(--mc-ink);
   --mc-btn-shadow: var(--mc-shadow-hard);
   border-color: var(--mc-line);
@@ -327,10 +320,11 @@ main {
 
 .btn--ghost:hover {
   --mc-btn-bg: var(--mc-line);
+  border-color: var(--mc-accent-dim);
   color: var(--mc-ink);
 }
 
-.btn__flecha { font-size: 12px; line-height: 1; }
+.btn__flecha { font-size: 16px; line-height: 1; }
 
 .btn--cielo {
   --mc-btn-bg: var(--mc-accent-dim);
@@ -341,7 +335,7 @@ main {
 
 .btn--accion {
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 14px;
 }
 
 .btn:disabled {
@@ -354,11 +348,7 @@ main {
   box-shadow: var(--mc-btn-shadow, var(--mc-shadow-hard));
 }
 
-/* Barra de progreso estilo "nivel" */
-.progreso-nivel {
-  max-width: 430px;
-}
-
+/* Barra de progreso estilo "nivel": bloques de tamaño fijo (9 px + 3 px) */
 .progreso-nivel__head {
   display: flex;
   align-items: baseline;
@@ -391,7 +381,7 @@ main {
   display: block;
   height: 100%;
   border-radius: 0;
-  background: repeating-linear-gradient(90deg, var(--mc-accent) 0 calc(12.5% - 3px), transparent calc(12.5% - 3px) 12.5%);
+  background: repeating-linear-gradient(90deg, var(--mc-accent) 0 9px, transparent 9px 12px);
 }
 
 .progreso-nivel__meta {
@@ -700,21 +690,35 @@ main {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 4px;
+  padding: 0 12px;
+  border: 2px solid var(--mc-line);
+  border-radius: 3px;
+  background: #101a38;
+  box-shadow: 2px 2px 0 var(--mc-shadow);
   color: var(--mc-accent-dim);
-  font-family: var(--mc-mono);
-  font-size: 11px;
+  font-family: var(--mc-body);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.4;
+  letter-spacing: 0;
+  line-height: 1.3;
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition: color 150ms ease;
+  transition: color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
 .enlace-volver:hover {
+  border-color: var(--mc-accent-dim);
+  box-shadow: 4px 4px 0 var(--mc-shadow);
   color: var(--mc-accent);
-  text-decoration: underline;
+  text-decoration: none;
+  transform: translate(-2px, -2px);
+}
+
+.leccion-vuelta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
 .curso-vista {
@@ -1530,15 +1534,9 @@ main {
   .titulo { font-size: clamp(36px, 8.6cqi, 48px); }
   .lead { font-size: 15px; }
 
-  .acciones {
-    align-items: stretch;
-    flex-direction: column;
-  }
   .btn { width: 100%; }
   .editor__acciones .btn,
   .practica-nav__btn { width: auto; }
-
-  .progreso-nivel { max-width: 100%; }
 
   .tarjetas-cursos { grid-template-columns: 1fr; }
 

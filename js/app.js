@@ -169,27 +169,13 @@
 
   function renderizarInicio() {
     var cursos = estado.contenido.cursos;
-    var resueltos = estado.progreso.resueltos;
-    var avance = Logica.calcularProgresoGlobal(cursos, resueltos);
-    var pendiente = Logica.buscarPrimeraLeccionPendiente(cursos, resueltos);
 
     var seccion = el('section', {
       clase: 'inicio',
       atributos: { 'aria-labelledby': 'titulo-inicio' },
     });
 
-    var acciones = [];
-    if (pendiente) {
-      acciones.push(el('a', {
-        clase: 'btn btn--primary',
-        atributos: { href: '#/leccion/' + encodeURIComponent(pendiente.leccion.id) },
-      }, [
-        el('span', { texto: avance.completadas === 0 ? 'Empezar la lección 1' : 'Continuar' }),
-        el('span', { clase: 'btn__flecha', atributos: { 'aria-hidden': 'true' }, texto: '→' }),
-      ]));
-    }
-
-    // Hero
+    // Hero: copy aprobado y arte decorativo, sin botón ni avance global
     var hero = el('section', { clase: 'hero' }, [
       el('div', { clase: 'hero__copy' }, [
         el('p', { clase: 'kicker' }, [
@@ -202,18 +188,6 @@
           el('span', { texto: '.' }),
         ]),
         el('p', { clase: 'lead', texto: 'Aprende lógica de programación y Python en lecciones cortas. Sin instalar nada.' }),
-        acciones.length ? el('div', { clase: 'acciones' }, acciones) : null,
-        el('div', { clase: 'progreso-nivel' }, [
-          el('div', { clase: 'progreso-nivel__head' }, [
-            el('span', { texto: 'Tu avance' }),
-            el('strong', { texto: avance.porcentaje + ' %' }),
-          ]),
-          crearBarraProgreso(avance.porcentaje, 'Avance global de todos los cursos'),
-          el('p', {
-            clase: 'progreso-nivel__meta',
-            texto: avance.completadas + ' de ' + avance.totalLecciones + ' lecciones completadas',
-          }),
-        ]),
       ]),
       crearArteHero(),
     ]);
@@ -1143,11 +1117,17 @@
     var numero = curso.lecciones.indexOf(leccion) + 1;
     var totalLecciones = curso.lecciones.length;
 
+    var enlaceInicio = el('a', {
+      clase: 'enlace-volver',
+      texto: '← Inicio',
+      atributos: { href: '#/' },
+    });
     var enlaceVolver = el('a', {
       clase: 'enlace-volver',
       texto: '← ' + curso.nombre,
       atributos: { href: '#/curso/' + encodeURIComponent(curso.id) },
     });
+    var navegacionVuelta = el('div', { clase: 'leccion-vuelta' }, [enlaceInicio, enlaceVolver]);
 
     var cabeceraHijos = [
       el('p', {
@@ -1177,7 +1157,7 @@
         ? el('pre', { clase: 'panel__codigo' }, [el('code', { texto: leccion.ejemplo })])
         : el('p', { texto: leccion.ejemplo });
 
-    var instruccionesHijos = [enlaceVolver].concat(cabeceraHijos).concat([
+    var instruccionesHijos = [navegacionVuelta].concat(cabeceraHijos).concat([
       el('section', {
         clase: 'panel',
         atributos: { 'aria-labelledby': 'titulo-explicacion' },

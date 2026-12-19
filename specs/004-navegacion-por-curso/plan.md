@@ -1,7 +1,7 @@
 # Plan 004 — Navegación por curso sin barra lateral
 
-Estado: **aprobado e implementado en local por el autor (18/12/2026)**, junto con la spec 004 y sus textos nuevos. Tareas T27–T29 completadas (T26, enmienda 01 de Terminal transparente, completada en la spec 003); `node --test` 99/99. Publicación en pausa hasta autorización del autor.
-Spec: [`spec.md`](spec.md) — aprobada por el autor (18/12/2026)
+Estado: **aprobado e implementado en local por el autor (18/12/2026)**, junto con la spec 004 y sus textos nuevos. Tareas T27–T29 completadas (T26, enmienda 01 de Terminal transparente, completada en la spec 003). **Enmienda 01 de ajustes de interfaz aprobada e implementada** (T30–T31, sección 13): versión 1.4.1 y caché `maxcode-1.4.1`; `node --test` en verde. Publicación en pausa hasta autorización del autor.
+Spec: [`spec.md`](spec.md) — aprobada por el autor (18/12/2026); enmienda 01: [`enmienda-01-ajustes-interfaz.md`](enmienda-01-ajustes-interfaz.md) (aprobada el 18/12/2026)
 Spec 003 relacionada: [`../003-editor-y-navegacion/spec.md`](../003-editor-y-navegacion/spec.md) (sustituida solo en navegación, inicio y menciones laterales)
 Constitución: [`docs/constitution.md`](../../docs/constitution.md) (principio 7 enmendado)
 
@@ -152,3 +152,33 @@ Cada tarea de lógica termina con `node --test` en verde y marcada antes de pasa
 ## 12. Autoría y aprobación
 
 El rediseño fue propuesto por el autor el 18/12/2026. La spec 004, sus textos nuevos (`Iniciar`, `Ver lecciones`, `← Inicio`, `← {nombre del curso}`) y este plan fueron aprobados explícitamente por el autor el 18/12/2026. Cualquier cambio posterior se consulta antes de aplicarlo.
+
+## 13. Enmienda 01 — Ajustes de interfaz (aprobada el 18/12/2026, T30–T31)
+
+Spec: [`enmienda-01-ajustes-interfaz.md`](enmienda-01-ajustes-interfaz.md) (aprobada por el autor el 18/12/2026; sin textos visibles nuevos). No cambia lógica pura ni contenido; se actualizan pruebas de interfaz/sw y documentación.
+
+### 13.1 Archivos y cambios
+
+| Archivo | Cambio |
+| --- | --- |
+| `js/app.js` | `renderizarInicio()`: el hero queda con kicker, título, lead y arte; se eliminan el botón «Empezar la lección 1»/«Continuar» y el bloque `.progreso-nivel` global (porcentaje, barra y meta). Las tarjetas no cambian. `renderizarLeccionActual()`: fila `.leccion-vuelta` con «← Inicio» (`#/`) y «← {nombre del curso}» (`#/curso/<id>`) antes de la etiqueta. |
+| `styles.css` | `.progreso-nivel__bar i`: `repeating-linear-gradient(90deg, var(--mc-accent) 0 9px, transparent 9px 12px)` (bloques fijos). `.btn`: Space Grotesk 14 px 700, sin mayúsculas, `line-height: 1.2`, `gap: 8px`; `.btn--ghost` con fondo `#101a38`, borde `var(--mc-line)` y hover fondo `var(--mc-line)` + borde `var(--mc-accent-dim)`; `.btn--accion` y `.practica-nav__btn` ≥ 44 px. `.enlace-volver` como botón secundario compacto (borde 2 px, fondo `#101a38`, Space Grotesk 13 px 600, padding 0 12 px, sombra dura, hover borde `var(--mc-accent-dim)` y texto lima); `.leccion-vuelta` flex con `flex-wrap: wrap` y `gap: 8px`. `.cabecera`: `padding: 14px calc(max(0px, (100% - 1180px) / 2) + clamp(20px, 4vw, 52px));` para alinear la marca con el contenido. Se eliminan `.acciones`, `.progreso-nivel` y la regla de `.acciones` en container queries (ya no se usan); `.lead` sin margen inferior. |
+| `sw.js` | `CACHE = 'maxcode-1.4.1'`; mismas 15 entradas; limpia `maxcode-1.4.0` y anteriores. |
+| `tests/sw.test.js` | Exige `maxcode-1.4.1`, apertura de la caché nueva y borrado de `maxcode-1.4.0`. |
+| `tests/interfaz.test.js` | Pruebas actualizadas: hero sin botón/avance global; `crearBarraProgreso` usada solo en tarjetas y curso (2 llamadas); barras con bloques fijos; botones legibles; lección con fila de dos enlaces de vuelta; cabecera alineada; caché `maxcode-1.4.1`. |
+| `README.md`, `docs/pruebas.md`, `MEMORY.md` | Versión 1.4.1, T30–T31 y CA-32–CA-33. |
+
+### 13.2 Criterios de implementación
+
+- Hero: no contiene en el DOM ningún botón/enlace de acción, ni `role="progressbar"`, ni «Tu avance», ni «lecciones completadas»; el arte sigue `aria-hidden="true"`.
+- Barras: mismo patrón de bloques en todas; el ancho del relleno sigue siendo `porcentaje%`; `aria-valuenow` correcto.
+- Botones: todos los `.btn` con Space Grotesk 700 14 px, sin `text-transform: uppercase`; «Iniciar»/«Continuar» y «▶ Ejecutar» en lima; «Comprobar» en cielo; «Ver lecciones», «Reiniciar», «Atajos», «← Anterior» y «Siguiente →» en ghost con fondo y borde; «← Inicio»/«← {curso}» como enlaces-botón.
+- Logo: `marca.left` coincide (±1 px) con el borde izquierdo del contenido (p. ej. `.hero__copy`/`.leccion-instrucciones`/`.curso-vista`) a 1366, 1280, 768, 375 y 320 px; `padding-top/bottom` de 14 px en `.cabecera`.
+- Sin scroll horizontal de página (`scrollWidth <= clientWidth`) a 1280/768/375/320 px en inicio, curso y lección; controles ≥ 44 px; foco visible; consola limpia.
+- Offline: con el servidor detenido, inicio, curso y lección cargan desde `maxcode-1.4.1` y la Terminal transparente sigue funcionando; al volver a arrancar, solo existe `maxcode-1.4.1` (15 entradas).
+- `node --test` en verde; commit local en `main`; **sin `push`**.
+
+### 13.3 Orden de construcción
+
+1. **T30:** docs de enmienda → pruebas en rojo → `js/app.js` + `styles.css` → `node --test` → verificación en navegador → marcar.
+2. **T31:** pruebas de caché en rojo → `sw.js` `maxcode-1.4.1` → verificación offline → README/docs/MEMORY → commit local (sin `push`).

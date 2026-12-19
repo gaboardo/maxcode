@@ -17,9 +17,9 @@ test('el título de la página y el hero mencionan lógica de programación y Py
   assert.match(APP, /Tu ruta de aprendizaje/);
 });
 
-test('el service worker usa la caché maxcode-1.4.0', () => {
+test('el service worker usa la caché maxcode-1.4.1', () => {
   const SW = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
-  assert.match(SW, /var CACHE = 'maxcode-1\.4\.0'/);
+  assert.match(SW, /var CACHE = 'maxcode-1\.4\.1'/);
 });
 
 test('la cáscara no tiene barra lateral, telón ni botón Cursos; conserva cabecera con marca, diálogo y scripts', () => {
@@ -95,9 +95,24 @@ test('js/app.js no conserva lógica de sidebar ni drawer', () => {
   }
 });
 
-test('el inicio conserva el hero y muestra tarjetas de curso con Iniciar o Continuar y Ver lecciones', () => {
-  assert.match(APP, /Logica\.buscarPrimeraLeccionPendiente\(cursos, resueltos\)/);
-  assert.match(APP, /avance\.completadas === 0 \? 'Empezar la lección 1' : 'Continuar'/);
+test('el inicio conserva el hero sin botón ni avance global y muestra tarjetas con Iniciar o Continuar y Ver lecciones', () => {
+  const inicio = APP.indexOf('function renderizarInicio()');
+  const fin = APP.indexOf('/* ---------- Vista de curso ---------- */', inicio);
+  assert.ok(inicio > -1 && fin > inicio);
+  const bloqueInicio = APP.slice(inicio, fin);
+
+  assert.match(bloqueInicio, /clase: 'hero'/);
+  assert.match(bloqueInicio, /clase: 'hero__copy'/);
+  assert.match(bloqueInicio, /'Tu ruta de aprendizaje'/);
+  assert.match(bloqueInicio, /crearArteHero\(\)/);
+  assert.doesNotMatch(bloqueInicio, /clase: 'acciones'/);
+  assert.doesNotMatch(bloqueInicio, /clase: 'progreso-nivel'/);
+  assert.doesNotMatch(bloqueInicio, /Empezar la lección 1/);
+  assert.doesNotMatch(bloqueInicio, /texto: 'Continuar'/);
+  assert.doesNotMatch(bloqueInicio, /calcularProgresoGlobal/);
+  assert.doesNotMatch(bloqueInicio, /crearBarraProgreso/);
+  assert.doesNotMatch(APP, /Empezar la lección 1/);
+  assert.doesNotMatch(APP, /calcularProgresoGlobal/);
 
   assert.match(APP, /function crearTarjetaCurso\(curso, indiceCurso\)/);
   assert.match(APP, /var tieneProgreso = Logica\.cursoTieneProgreso\(curso, resueltos\);/);
@@ -116,7 +131,7 @@ test('el inicio conserva el hero y muestra tarjetas de curso con Iniciar o Conti
   assert.doesNotMatch(APP, /clase: 'seccion-cursos'/);
 });
 
-test('crearBarraProgreso pinta la barra accesible con el ancho real y se reutiliza en hero, tarjetas y curso', () => {
+test('crearBarraProgreso pinta la barra accesible con el ancho real y se usa en tarjetas y curso, no en el hero', () => {
   const inicio = APP.indexOf('function el(etiqueta, opciones, hijos)');
   const fin = APP.indexOf('function numeroLeccion(', inicio);
   assert.ok(inicio > -1 && fin > inicio);
@@ -137,9 +152,10 @@ test('crearBarraProgreso pinta la barra accesible con el ancho real y se reutili
   assert.match(barra, /el\('i', \{ estilo: 'width:' \+ porcentaje \+ '%' \}\)/);
 
   const llamadas = APP.match(/crearBarraProgreso\(/g) || [];
-  assert.equal(llamadas.length, 4);
-  assert.match(APP, /crearBarraProgreso\(avance\.porcentaje, 'Avance global de todos los cursos'\)/);
-  assert.match(APP, /crearBarraProgreso\(avance\.porcentaje, 'Avance de ' \+ curso\.nombre\)/);
+  assert.equal(llamadas.length, 3);
+  const usos = APP.match(/crearBarraProgreso\(avance\.porcentaje, 'Avance de ' \+ curso\.nombre\)/g) || [];
+  assert.equal(usos.length, 2);
+  assert.doesNotMatch(APP, /Avance global de todos los cursos/);
 });
 
 test('la vista de curso lista todas las lecciones con número, título, estado y enlace de vuelta', () => {
@@ -204,20 +220,66 @@ test('el enrutado reconoce inicio, curso y lección, y cae al inicio si no exist
   assert.doesNotMatch(bloqueHash, /drawer|cerrarDrawer/);
 });
 
-test('la lección añade el enlace ← {nombre del curso} antes de la etiqueta y conserva la vista IDE', () => {
+test('la lección añade la fila con ← Inicio y ← {nombre del curso} antes de la etiqueta y conserva la vista IDE', () => {
   const inicio = APP.indexOf('function renderizarLeccionActual()');
   const fin = APP.indexOf('function renderizarLeccion(curso, leccion)', inicio);
   assert.ok(inicio > -1 && fin > inicio);
   const bloque = APP.slice(inicio, fin);
 
-  const iVolver = bloque.indexOf("clase: 'enlace-volver'");
-  const iEtiqueta = bloque.indexOf("clase: 'leccion-cabecera__etiqueta'");
-  assert.ok(iVolver > -1, 'Falta el enlace de vuelta al curso');
-  assert.ok(iEtiqueta > -1, 'Falta la etiqueta curso/lección');
-  assert.ok(iVolver < iEtiqueta, 'El enlace de vuelta debe ir antes de la etiqueta');
-  assert.match(bloque, /texto: '← ' \+ curso\.nombre/);
+  const iInicio = bloque.indexOf("texto: '← Inicio'");
+  const iCurso = bloque.indexOf("texto: '← ' + curso.nombre");
+  const iFila = bloque.indexOf("clase: 'leccion-vuelta'");
+  assert.ok(iInicio > -1, 'Falta el enlace ← Inicio en la lección');
+  assert.ok(iCurso > -1, 'Falta el enlace ← {nombre del curso}');
+  assert.ok(iFila > -1, 'Falta la fila .leccion-vuelta');
+  assert.ok(iInicio < iCurso && iCurso < iFila, 'Los dos enlaces deben declararse antes de la fila');
+  assert.equal((bloque.match(/clase: 'enlace-volver'/g) || []).length, 2);
+  assert.match(bloque, /href: '#\/' \}/);
   assert.match(bloque, /href: '#\/curso\/' \+ encodeURIComponent\(curso\.id\)/);
-  assert.match(bloque, /var instruccionesHijos = \[enlaceVolver\]\.concat\(cabeceraHijos\)/);
+  assert.match(bloque, /el\('div', \{ clase: 'leccion-vuelta' \}, \[enlaceInicio, enlaceVolver\]\)/);
+  assert.match(bloque, /var instruccionesHijos = \[navegacionVuelta\]\.concat\(cabeceraHijos\)/);
+  assert.ok(bloque.indexOf('[navegacionVuelta].concat') > iFila);
+});
+
+test('el CSS usa bloques fijos en las barras, botones legibles, doble vuelta y logo alineado con el contenido', () => {
+  const barra = CSS.match(/\.progreso-nivel__bar i\s*\{([^}]*)\}/);
+  assert.ok(barra, 'Falta la regla del relleno de la barra');
+  assert.match(barra[1], /repeating-linear-gradient\(90deg, var\(--mc-accent\) 0 9px, transparent 9px 12px\)/);
+  assert.doesNotMatch(barra[1], /%/);
+
+  const boton = CSS.match(/(?:^|\n)\.btn\s*\{([^}]*)\}/);
+  assert.ok(boton, 'Falta la regla base .btn');
+  assert.match(boton[1], /font-family:\s*var\(--mc-display\);/);
+  assert.match(boton[1], /font-size:\s*14px;/);
+  assert.match(boton[1], /font-weight:\s*700;/);
+  assert.match(boton[1], /text-transform:\s*none;/);
+  assert.match(boton[1], /min-height:\s*var\(--mc-btn-h\);/);
+
+  const ghost = CSS.match(/\.btn--ghost\s*\{([^}]*)\}/);
+  assert.ok(ghost, 'Falta la regla .btn--ghost');
+  assert.match(ghost[1], /--mc-btn-bg:\s*#101a38;/);
+  assert.match(ghost[1], /border-color:\s*var\(--mc-line\);/);
+  assert.match(CSS, /\.btn--ghost:hover\s*\{[^}]*--mc-btn-bg:\s*var\(--mc-line\);/);
+  assert.match(CSS, /\.btn--ghost:hover\s*\{[^}]*border-color:\s*var\(--mc-accent-dim\);/);
+  assert.match(CSS, /\.btn--accion\s*\{[^}]*min-height:\s*44px;/);
+  assert.match(CSS, /\.practica-nav__btn\s*\{[^}]*min-height:\s*44px;/);
+
+  assert.doesNotMatch(CSS, /\.acciones\s*\{/);
+  assert.doesNotMatch(CSS, /\.progreso-nivel\s*\{/);
+
+  const enlace = CSS.match(/\.enlace-volver\s*\{([^}]*)\}/);
+  assert.ok(enlace, 'Falta la regla .enlace-volver');
+  assert.match(enlace[1], /min-height:\s*44px;/);
+  assert.match(enlace[1], /border:\s*2px solid var\(--mc-line\);/);
+  assert.match(enlace[1], /background:\s*#101a38;/);
+  assert.match(enlace[1], /font-family:\s*var\(--mc-body\);/);
+  assert.match(enlace[1], /font-size:\s*13px;/);
+  assert.match(enlace[1], /font-weight:\s*600;/);
+  assert.match(CSS, /\.leccion-vuelta\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;/);
+
+  const cabecera = CSS.match(/(?:^|\n)\.cabecera\s*\{([^}]*)\}/);
+  assert.ok(cabecera, 'Falta la regla .cabecera');
+  assert.match(cabecera[1], /padding:\s*14px calc\(max\(0px, \(100% - 1180px\) \/ 2\) \+ clamp\(20px, 4vw, 52px\)\);/);
 });
 
 test('la vista de lección es tipo IDE: dos zonas, un ejercicio a la vez y acciones', () => {

@@ -1,8 +1,8 @@
 # Spec 004 — Navegación por curso sin barra lateral
 
-Estado: **aprobada por el autor** (18/12/2026), incluidos los textos nuevos de la sección 6. Plan y tareas creados; implementación en curso (T27–T29).
+Estado: **aprobada por el autor** (18/12/2026), incluidos los textos nuevos de la sección 6. **Enmienda 01 (ajustes de interfaz) aprobada e implementada el 18/12/2026** (T30–T31): ver [`enmienda-01-ajustes-interfaz.md`](enmienda-01-ajustes-interfaz.md). T27–T31 completadas.
 
-Specs relacionadas: [`spec 003`](../003-editor-y-navegacion/spec.md) (aprobada; esta spec sustituye su navegación lateral y su inicio compacto) · Enmienda de Terminal transparente: [`enmienda-terminal-transparente.md`](../003-editor-y-navegacion/enmienda-terminal-transparente.md) (aprobada aparte el 18/12/2026; se implementa como T26 de la spec 003 y comparte la caché `maxcode-1.4.0`).
+Specs relacionadas: [`spec 003`](../003-editor-y-navegacion/spec.md) (aprobada; esta spec sustituye su navegación lateral y su inicio compacto) · Enmienda de Terminal transparente: [`enmienda-terminal-transparente.md`](../003-editor-y-navegacion/enmienda-terminal-transparente.md) (aprobada aparte el 18/12/2026; se implementa como T26 de la spec 003 y compartió la caché `maxcode-1.4.0`; la versión vigente es la 1.4.1 con caché `maxcode-1.4.1`).
 
 ## 1. Contexto y objetivo
 
@@ -47,7 +47,7 @@ Esta spec define ese cambio de interfaz sin tocar el contenido, las reglas de co
 - No hay scroll bloqueado ni estados de drawer que limpiar al cambiar de ruta.
 
 ### RF-25. Inicio `#/` con tarjetas de dos acciones
-- Se conserva el hero (kicker «Tu ruta de aprendizaje», título, lead aprobado, botón principal al primer pendiente global con sus textos actuales, avance global con barra fiel al porcentaje y arte Arcade decorativo con `aria-hidden="true"`).
+- El hero conserva el kicker «Tu ruta de aprendizaje», el título, el lead aprobado y el arte Arcade decorativo con `aria-hidden="true"`. **Enmienda 01 (RF-30):** el hero ya no muestra botón ni bloque de avance global (porcentaje, barra ni «N de M lecciones completadas»).
 - Debajo del hero hay una tarjeta por curso en el orden del JSON, sin listas de lecciones. Cada tarjeta muestra: kicker «Curso NN», nombre del curso como encabezado, porcentaje, barra de progreso (`role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, `aria-label` propio, con el ancho real del porcentaje), texto «N de M lecciones completadas» y **dos acciones**:
   - **Acción primaria** (enlace con estilo primario): texto **«Iniciar»** si el curso no tiene ningún ejercicio resuelto; texto **«Continuar»** si ya tiene al menos uno (también si está completo). Destino: `#/leccion/<id>` de la primera lección pendiente del curso (`buscarPrimeraLeccionPendiente([curso], resueltos)`); si el curso está completo, la primera lección. Si el curso no tiene lecciones, no se muestra esta acción.
   - **Acción secundaria** (enlace con estilo secundario/ghost): texto **«Ver lecciones»**, destino `#/curso/<id>`. Si el curso no tiene lecciones, sigue abriendo la vista del curso (lista vacía).
@@ -89,7 +89,7 @@ Esta spec define ese cambio de interfaz sin tocar el contenido, las reglas de co
 - **RNF-9. Lógica pura separada:** `cursoTieneProgreso`, `buscarCursoPorId` y la ampliación de `parsearHash` viven en `js/logica.js`, sin DOM, y se prueban con `node --test` antes de usarse en la interfaz.
 - **RNF-10. Contenido y progreso intactos:** no cambian los textos aprobados de `contenido.json` (ni siquiera `ejecucion`), ni las reglas de corrección, ni las claves, ni `maxcode_progreso_v1`.
 - **RNF-11. Pruebas como puerta:** `node --test` en verde tras cada tarea; se reescriben las pruebas de interfaz de sidebar/drawer y se añaden las de rutas, tarjetas y vista de curso.
-- **RNF-12. Caché y documentación:** `sw.js` sube a `maxcode-1.4.0` con las mismas 15 entradas y limpia cachés anteriores; el sitio funciona sin conexión; `README.md`, `docs/pruebas.md` y `MEMORY.md` se actualizan a la versión 1.4.0. Si la enmienda de Terminal transparente se aprueba e implementa en el mismo ciclo, comparte esta caché; si no, la spec 004 la sube igualmente al cambiar HTML/CSS/JS.
+- **RNF-12. Caché y documentación:** `sw.js` subió a `maxcode-1.4.0` con las mismas 15 entradas y limpió cachés anteriores para la versión 1.4.0; con la enmienda 01 la caché vigente es **`maxcode-1.4.1`** (RNF-13, CA-33). El sitio funciona sin conexión; `README.md`, `docs/pruebas.md` y `MEMORY.md` se actualizan a la versión vigente (1.4.1).
 
 ## 6. Textos visibles nuevos propuestos (requieren aprobación expresa)
 
@@ -138,13 +138,15 @@ Esta spec define ese cambio de interfaz sin tocar el contenido, las reglas de co
 - **CA-28:** `#/curso/<id>` muestra nombre, porcentaje, barra con ancho real, «N de M lecciones completadas» y todas las lecciones en orden con número, título y estado «Completada ✓»/«Pendiente»; cada lección abre su vista; «← Inicio» vuelve al inicio; un id inexistente cae al inicio; los estados se actualizan tras resolver una lección.
 - **CA-29:** La vista de lección conserva todo lo aprobado en la spec 003 (IDE 40/60, un ejercicio a la vez, editor, terminal, atajos, Reiniciar) y añade el enlace «← {nombre del curso}» que vuelve a la vista del curso.
 - **CA-30:** Responsive desde 320 px sin scroll horizontal en inicio, curso y lección; foco visible; controles táctiles ≥ 44 px; estados con texto además de color; consola limpia.
-- **CA-31:** Caché `maxcode-1.4.0` con 15 entradas y limpieza de `maxcode-1.3.1`; inicio, vista de curso y lección funcionan sin conexión; `node --test` en verde; README y docs actualizados.
+- **CA-31:** Caché `maxcode-1.4.0` con 15 entradas y limpieza de `maxcode-1.3.1`; inicio, vista de curso y lección funcionan sin conexión; `node --test` en verde; README y docs actualizados. (Sustituido en su parte de caché y documentación por CA-33 con la enmienda 01.)
+- **CA-32 y CA-33 (enmienda 01):** hero sin botón ni avance global; barras con bloques fijos; botones legibles con jerarquía; «← Inicio» + «← {nombre del curso}» en la lección; logo alineado con el contenido; caché `maxcode-1.4.1` con 15 entradas que limpia `maxcode-1.4.0`; ver [`enmienda-01-ajustes-interfaz.md`](enmienda-01-ajustes-interfaz.md) §6.
 
 ## 11. Enmienda de documentos
 
 Al aprobarse esta spec:
-- Se añade a `specs/003-editor-y-navegacion/spec.md` una nota de que RF-1–RF-4, RF-5 (ampliado), las menciones laterales de RF-6/RF-9, CA-17–CA-19, la mención de CA-24, RNF-5 y RNF-7 quedan sustituidos por esta spec 004; el resto de la spec 003 sigue vigente.
-- Se crean `specs/004-navegacion-por-curso/plan.md` y `tasks.md` (tareas T26 en adelante) y se actualizan `README.md`, `docs/pruebas.md`, `MEMORY.md` y `sw.js` al implementarla.
+- Se añadió a `specs/003-editor-y-navegacion/spec.md` una nota de que RF-1–RF-4, RF-5 (ampliado), las menciones laterales de RF-6/RF-9, CA-17–CA-19, la mención de CA-24, RNF-5 y RNF-7 quedan sustituidos por esta spec 004; el resto de la spec 003 sigue vigente.
+- Se crearon `specs/004-navegacion-por-curso/plan.md` y `tasks.md` (tareas T26 en adelante) y se actualizaron `README.md`, `docs/pruebas.md`, `MEMORY.md` y `sw.js` al implementarla.
+- **Enmienda 01 (18/12/2026):** se añadió `enmienda-01-ajustes-interfaz.md`, se amplió el plan (sección 13) y las tareas (T30–T31), y se actualizó `sw.js` a `maxcode-1.4.1`, README, `docs/pruebas.md` y `MEMORY.md`.
 - No se modifica el contenido aprobado de `contenido.json`.
 
 ## 12. Autoría y revisión

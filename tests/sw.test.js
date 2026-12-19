@@ -119,20 +119,21 @@ test('activate borra las cachés antiguas, conserva la actual y toma control de 
   assert.equal(llamadas.claim, 1);
 });
 
-test('sw.js usa la caché maxcode-1.4.0 y limpia maxcode-1.3.1 al activarse', async () => {
+test('sw.js usa la caché maxcode-1.4.1 y limpia maxcode-1.4.0 al activarse', async () => {
   const { oyentes, llamadas } = crearEntornoSw({
-    cachesExistentes: ['maxcode-1.3.1', 'maxcode-1.2.0'],
+    cachesExistentes: ['maxcode-1.4.0', 'maxcode-1.3.1', 'maxcode-1.2.0'],
   });
 
-  assert.match(CODIGO_SW, /var CACHE = 'maxcode-1\.4\.0'/);
+  assert.match(CODIGO_SW, /var CACHE = 'maxcode-1\.4\.1'/);
 
   await dispararCiclo(oyentes.install);
-  assert.deepEqual(llamadas.abrir, ['maxcode-1.4.0']);
+  assert.deepEqual(llamadas.abrir, ['maxcode-1.4.1']);
 
   await dispararCiclo(oyentes.activate);
+  assert.ok(llamadas.borrar.includes('maxcode-1.4.0'), 'debe borrar maxcode-1.4.0');
   assert.ok(llamadas.borrar.includes('maxcode-1.3.1'), 'debe borrar maxcode-1.3.1');
   assert.ok(llamadas.borrar.includes('maxcode-1.2.0'), 'debe borrar maxcode-1.2.0');
-  assert.ok(!llamadas.borrar.includes('maxcode-1.4.0'), 'no debe borrar la caché actual');
+  assert.ok(!llamadas.borrar.includes('maxcode-1.4.1'), 'no debe borrar la caché actual');
 });
 
 test('fetch responde desde la caché si existe y recurre a la red si no está cacheado', async () => {
